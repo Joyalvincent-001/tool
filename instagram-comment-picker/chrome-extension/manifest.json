@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "IG Comment & Follower Grabber",
+  "version": "1.0.0",
+  "description": "1-click grabber for Instagram Reel/Post comments and Follower lists — no DevTools Console needed.",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://www.instagram.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "IG Comment & Follower Grabber"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.instagram.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

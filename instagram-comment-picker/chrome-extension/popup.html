@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>IG Grabber</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="dot"></div>
+      <div>
+        <h1>IG Comment &amp; Follower Grabber</h1>
+        <p id="page-hint" class="muted">Open an Instagram video or profile</p>
+      </div>
+    </header>
+
+    <div class="actions">
+      <button id="btn-grab-comments" class="btn btn-primary" type="button">
+        Grab Video Comments
+      </button>
+      <button id="btn-grab-followers" class="btn btn-secondary" type="button">
+        Grab Open Followers List
+      </button>
+      <button id="btn-stop" class="btn btn-danger" type="button" hidden>
+        Stop &amp; Download Now
+      </button>
+    </div>
+
+    <div id="status-box" class="status-box" hidden>
+      <div id="status-title" class="status-title">Idle</div>
+      <div id="status-detail" class="status-detail"></div>
+    </div>
+
+    <footer>
+      <span class="muted">No DevTools needed · Downloads JSON directly</span>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

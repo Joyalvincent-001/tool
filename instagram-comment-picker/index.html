@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instagram Video Comment Picker & Follower Verifier</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+          <circle cx="12" cy="12" r="4"></circle>
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+        </svg>
+      </div>
+      <div>
+        <h1>IG Comment Picker</h1>
+        <p class="subtitle">Verify commenters follow the people in the video</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <a href="../" class="btn btn-ghost">← All Tools</a>
+      <button id="btn-demo" class="btn btn-ghost" type="button" title="Load sample giveaway data to try it out">
+        Load Demo
+      </button>
+      <button id="btn-scripts" class="btn btn-secondary" type="button">
+        Grabber Scripts
+      </button>
+      <button id="btn-sound" class="btn btn-ghost" type="button" aria-pressed="true" title="Toggle draw sound effects">
+        Sound: On
+      </button>
+      <button id="btn-stage-mode" class="btn btn-primary" type="button" aria-pressed="false">
+        Screen-Record Mode
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SETUP GRID (Hidden in Screen-Record Mode) -->
+    <section id="setup-panels" class="setup-grid">
+      <!-- VIDEO LINK BAR -->
+      <div class="card card-wide video-link-card">
+        <div class="video-link-row">
+          <div class="video-link-label">
+            <span class="step-badge">▶</span>
+            <div>
+              <h2>Instagram Video Link</h2>
+              <p class="muted">Paste the Reel or Post URL to link this giveaway, open it, or grab its comments.</p>
+            </div>
+          </div>
+          <div class="video-link-controls">
+            <input
+              id="video-url-input"
+              type="url"
+              placeholder="https://www.instagram.com/reel/..."
+              autocomplete="off"
+            />
+            <a id="btn-open-video" class="btn btn-secondary disabled-link" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true">
+              Open Video ↗
+            </a>
+            <button id="btn-quick-copy-grabber" class="btn btn-primary" type="button" title="Copy the comment grabber script to paste in the video tab's Console">
+              Copy Comment Grabber
+            </button>
+          </div>
+        </div>
+        <div id="video-url-status" class="video-url-status muted small-text"></div>
+      </div>
+
+      <!-- STEP 1: REQUIRED ACCOUNTS -->
+      <div class="card">
+        <div class="card-header">
+          <span class="step-badge">1</span>
+          <div>
+            <h2>People in the Video</h2>
+            <p class="muted">Add the accounts commenters must follow (creator, collabs, tagged people).</p>
+          </div>
+        </div>
+
+        <form id="add-account-form" class="inline-form">
+          <input
+            id="account-input"
+            type="text"
+            placeholder="@creator, @collab_partner..."
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary">Add</button>
+        </form>
+
+        <div id="accounts-list" class="accounts-list">
+          <div class="empty-state small">
+            No accounts added yet. Add the Instagram handles featured in the video, or import a comments JSON from the grabber script.
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: LOAD COMMENTS -->
+      <div class="card">
+        <div class="card-header">
+          <span class="step-badge">2</span>
+          <div>
+            <h2>Video Comments</h2>
+            <p class="muted">Drop JSON/CSV from the Grabber Script, or paste comments below.</p>
+          </div>
+        </div>
+
+        <div id="comments-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload comments file">
+          <input id="comments-file-input" type="file" accept=".json,.csv,.txt" hidden />
+          <div class="dropzone-title">Drop comments file here or click to browse</div>
+          <div class="dropzone-sub">Supports <code>ig-comments-*.json</code>, CSV (<code>username,comment</code>), or plain text</div>
+        </div>
+
+        <div class="paste-box">
+          <label for="comments-paste" class="field-label">Or paste comments directly</label>
+          <textarea
+            id="comments-paste"
+            rows="4"
+            placeholder="@alex_creates: Loved this collab! @sam_photo&#10;@priya.v: Count me in!&#10;rahul_k, This video is fire"
+          ></textarea>
+          <div class="paste-actions">
+            <button id="btn-parse-paste" class="btn btn-secondary" type="button">Import Pasted Comments</button>
+            <button id="btn-clear-comments" class="btn btn-ghost danger-text" type="button">Clear Comments</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: RULES & FILTERS -->
+      <div class="card card-wide">
+        <div class="card-header">
+          <span class="step-badge">3</span>
+          <div>
+            <h2>Giveaway Rules &amp; Follow Verification</h2>
+            <p class="muted">Configure winners, backups, and how follow status is checked.</p>
+          </div>
+        </div>
+
+        <div class="rules-grid">
+          <div class="field">
+            <label for="winners-count" class="field-label">Main Winners</label>
+            <input id="winners-count" type="number" min="1" max="50" value="1" />
+          </div>
+
+          <div class="field">
+            <label for="backups-count" class="field-label">Backup Winners</label>
+            <input id="backups-count" type="number" min="0" max="50" value="2" />
+          </div>
+
+          <div class="field field-span-2">
+            <label for="verify-mode" class="field-label">Follow Verification Mode</label>
+            <select id="verify-mode">
+              <option value="hybrid" selected>Auto-filter loaded follower lists + 1-click verify for others (Recommended)</option>
+              <option value="pick-first">Pick first from all commenters, then verify &amp; re-roll if not following</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="keyword-filter" class="field-label">Required Keyword / Hashtag (optional)</label>
+            <input id="keyword-filter" type="text" placeholder="e.g. #giveaway or count me in" />
+          </div>
+
+          <div class="field">
+            <label for="min-mentions" class="field-label">Min @mentions in comment</label>
+            <input id="min-mentions" type="number" min="0" max="20" value="0" />
+          </div>
+
+          <div class="field field-span-2">
+            <label for="exclude-users" class="field-label">Exclude Usernames (optional, comma-separated)</label>
+            <input id="exclude-users" type="text" placeholder="@spam_bot, @my_alt_account" />
+          </div>
+        </div>
+
+        <div class="toggles-row">
+          <label class="toggle">
+            <input id="opt-dedupe" type="checkbox" checked />
+            <span>1 entry per person (deduplicate)</span>
+          </label>
+          <label class="toggle">
+            <input id="opt-exclude-video-accounts" type="checkbox" checked />
+            <span>Exclude the people in the video</span>
+          </label>
+          <label class="toggle">
+            <input id="opt-spin-speed" type="checkbox" checked />
+            <span>Dramatic reel spin animation</span>
+          </label>
+        </div>
+
+        <div class="stats-bar">
+          <div class="stat">
+            <span class="stat-value" id="stat-total">0</span>
+            <span class="stat-label">Total Comments</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value" id="stat-unique">0</span>
+            <span class="stat-label">Unique Users</span>
+          </div>
+          <div class="stat stat-accent">
+            <span class="stat-value" id="stat-eligible">0</span>
+            <span class="stat-label">Eligible Pool</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value" id="stat-disqualified">0</span>
+            <span class="stat-label">Disqualified</span>
+          </div>
+        </div>
+
+        <details class="pool-details">
+          <summary>Inspect Eligible Commenters (<span id="pool-count-inline">0</span>)</summary>
+          <div class="pool-toolbar">
+            <input id="pool-search" type="search" placeholder="Search @username or comment..." />
+          </div>
+          <div id="pool-table-wrap" class="pool-table-wrap">
+            <table class="pool-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Comment</th>
+                  <th>Follows Video Accounts</th>
+                </tr>
+              </thead>
+              <tbody id="pool-tbody"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- STEP 4: DRAW STAGE -->
+    <section id="draw-stage" class="card stage-card">
+      <div class="stage-header">
+        <div>
+          <span class="stage-kicker">GIVEAWAY DRAW</span>
+          <h2 id="stage-title">Ready to Pick Winners</h2>
+          <p id="stage-subtitle" class="muted">Load comments and add the people in the video to start.</p>
+        </div>
+        <div id="stage-required-pills" class="required-pills"></div>
+      </div>
+
+      <!-- SLOT TICKER -->
+      <div class="ticker-shell" aria-live="polite">
+        <div class="ticker-window">
+          <div id="ticker-username" class="ticker-username">@ready_to_draw</div>
+          <div id="ticker-comment" class="ticker-comment">Click "Pick Winners" to spin the reel</div>
+        </div>
+      </div>
+
+      <div class="stage-controls">
+        <button id="btn-pick" class="btn btn-hero" type="button" disabled>
+          Pick Winners
+        </button>
+        <button id="btn-reset-draw" class="btn btn-secondary" type="button" hidden>
+          Reset Draw
+        </button>
+        <button id="btn-copy-results" class="btn btn-secondary" type="button" hidden>
+          Copy Announcement
+        </button>
+        <button id="btn-export-audit" class="btn btn-ghost" type="button" hidden>
+          Export Audit JSON
+        </button>
+      </div>
+
+      <!-- MAIN WINNERS -->
+      <div id="winners-section" class="results-section" hidden>
+        <div class="results-heading">
+          <h3>Main Winners</h3>
+          <span class="muted small-text">Verify follow badges below — click "Disqualify &amp; Re-roll" if someone isn't following.</span>
+        </div>
+        <div id="winners-grid" class="winners-grid"></div>
+      </div>
+
+      <!-- BACKUP WINNERS -->
+      <div id="backups-section" class="results-section" hidden>
+        <div class="results-heading">
+          <h3>Backup Winners</h3>
+          <span class="muted small-text">Automatically promoted if a main winner is disqualified.</span>
+        </div>
+        <div id="backups-grid" class="winners-grid backups-grid"></div>
+      </div>
+
+      <!-- DISQUALIFIED LOG -->
+      <div id="disqualified-section" class="results-section" hidden>
+        <div class="results-heading">
+          <h3>Disqualified / Re-rolled</h3>
+          <button id="btn-clear-disqualified" class="btn btn-ghost small-btn" type="button">Restore All</button>
+        </div>
+        <div id="disqualified-list" class="disqualified-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: PASTE FOLLOWERS FOR AN ACCOUNT -->
+  <dialog id="followers-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Add Followers for <span id="modal-account-name">@account</span></h3>
+        <button class="btn-icon" data-close-modal="followers-modal" aria-label="Close">&times;</button>
+      </div>
+      <p class="muted">
+        Paste usernames (one per line, comma-separated, or raw JSON from <code>ig-grab-followers.js</code> or Instagram's official <code>followers_1.json</code>).
+      </p>
+      <textarea id="followers-paste-input" rows="8" placeholder="@follower_one&#10;@follower_two&#10;follower_three"></textarea>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal="followers-modal" type="button">Cancel</button>
+        <button id="btn-save-followers-paste" class="btn btn-primary" type="button">Save Follower List</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: INSTAGRAM GRABBER SCRIPTS -->
+  <dialog id="scripts-modal" class="modal modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Instagram Browser Console Scripts</h3>
+        <button class="btn-icon" data-close-modal="scripts-modal" aria-label="Close">&times;</button>
+      </div>
+      <p class="muted">
+        Run these in your logged-in desktop browser's DevTools Console (<code>Cmd + Option + J</code> on Mac, <code>Ctrl + Shift + J</code> on Windows). They scroll politely and download JSON files you can drop directly into this app.
+      </p>
+
+      <div class="script-block">
+        <div class="script-block-header">
+          <div>
+            <strong>1. Grab Comments from the Instagram Video / Reel</strong>
+            <div class="muted small-text">Open the Instagram Reel or Post page, paste in Console, press Enter. Auto-detects the people in the video too!</div>
+          </div>
+          <button id="btn-copy-comment-script" class="btn btn-primary small-btn" type="button">Copy Script</button>
+        </div>
+        <pre id="preview-comment-script" class="code-preview"></pre>
+      </div>
+
+      <div class="script-block">
+        <div class="script-block-header">
+          <div>
+            <strong>2. Grab Followers of a Person in the Video (Optional)</strong>
+            <div class="muted small-text">Open their profile, click <strong>Followers</strong> so the popup opens, paste in Console, press Enter. Repeat for each person in the video if you want automatic follow matching.</div>
+          </div>
+          <button id="btn-copy-follower-script" class="btn btn-primary small-btn" type="button">Copy Script</button>
+        </div>
+        <pre id="preview-follower-script" class="code-preview"></pre>
+      </div>
+
+      <div class="tip-box">
+        <strong>Easiest Option (No DevTools Needed):</strong>
+        <a href="ig-grabber-chrome-extension.zip" download style="color:#86efac;font-weight:700;">Download the 1-Click Chrome Extension (.zip)</a>, unzip it, open <code>chrome://extensions</code> → enable <strong>Developer mode</strong> → click <strong>Load unpacked</strong> and select the <code>chrome-extension</code> folder.
+      </div>
+
+      <div class="tip-box">
+        <strong>Pro Tip (Fastest &amp; Safest for Big Accounts):</strong>
+        If an account in the video has 10,000+ followers, you don't need to scrape all their followers! Just grab the comments, set mode to <strong>Pick first, then verify</strong>, draw a winner, and click the 1-click Instagram link on the winner card to check if they follow. If not, hit <strong>Disqualify &amp; Re-roll</strong>.
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
