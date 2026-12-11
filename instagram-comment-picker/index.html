@@ -20,7 +20,7 @@
       </div>
       <div>
         <h1>IG Comment Picker</h1>
-        <p class="subtitle">Verify commenters follow the people in the video</p>
+        <p class="subtitle">Stage 1: Must follow all organizers · Stage 2: Apply giveaway rules</p>
       </div>
     </div>
 
@@ -77,8 +77,8 @@
         <div class="card-header">
           <span class="step-badge">1</span>
           <div>
-            <h2>People in the Video</h2>
-            <p class="muted">Add the accounts commenters must follow (creator, collabs, tagged people).</p>
+            <h2>Instagram Organizers (Required First)</h2>
+            <p class="muted">Add the Instagram organizer accounts commenters must follow. For large accounts (e.g. 111K+), upload multiple official Meta <code>followers_*.json</code> files at once, or leave unloaded to verify drawn candidates in 2 seconds via Followers Search.</p>
           </div>
         </div>
 
@@ -86,7 +86,7 @@
           <input
             id="account-input"
             type="text"
-            placeholder="@creator, @collab_partner..."
+            placeholder="@organizer1, @organizer2..."
             autocomplete="off"
           />
           <button type="submit" class="btn btn-primary">Add</button>
@@ -94,7 +94,7 @@
 
         <div id="accounts-list" class="accounts-list">
           <div class="empty-state small">
-            No accounts added yet. Add the Instagram handles featured in the video, or import a comments JSON from the grabber script.
+            No organizers added yet. Add the Instagram organizer handles commenters must follow first, then upload each organizer's follower list.
           </div>
         </div>
       </div>
@@ -134,8 +134,8 @@
         <div class="card-header">
           <span class="step-badge">3</span>
           <div>
-            <h2>Giveaway Rules &amp; Follow Verification</h2>
-            <p class="muted">Configure winners, backups, and how follow status is checked.</p>
+            <h2>Giveaway Rules &amp; Regulations (Applied After Follow Check)</h2>
+            <p class="muted">Stage 1 verifies commenters follow all organizers. Only verified followers advance to the rules below.</p>
           </div>
         </div>
 
@@ -151,10 +151,11 @@
           </div>
 
           <div class="field field-span-2">
-            <label for="verify-mode" class="field-label">Follow Verification Mode</label>
+            <label for="verify-mode" class="field-label">Organizer Follow Verification Gate</label>
             <select id="verify-mode">
-              <option value="hybrid" selected>Auto-filter loaded follower lists + 1-click verify for others (Recommended)</option>
-              <option value="pick-first">Pick first from all commenters, then verify &amp; re-roll if not following</option>
+              <option value="smart-organizer-gate" selected>Smart Organizer Gate: Auto-filter loaded lists + mandatory verify for large accounts (Recommended)</option>
+              <option value="strict-organizer-first">Strict Pre-Filter: Require uploaded follower list for every organizer before drawing</option>
+              <option value="pick-first">Manual: Apply rules first, then verify organizer follow &amp; re-roll if not following</option>
             </select>
           </div>
 
@@ -181,7 +182,7 @@
           </label>
           <label class="toggle">
             <input id="opt-exclude-video-accounts" type="checkbox" checked />
-            <span>Exclude the people in the video</span>
+            <span>Exclude organizer accounts from winning</span>
           </label>
           <label class="toggle">
             <input id="opt-spin-speed" type="checkbox" checked />
@@ -196,11 +197,11 @@
           </div>
           <div class="stat">
             <span class="stat-value" id="stat-unique">0</span>
-            <span class="stat-label">Unique Users</span>
+            <span class="stat-label">Follows All Organizers</span>
           </div>
           <div class="stat stat-accent">
             <span class="stat-value" id="stat-eligible">0</span>
-            <span class="stat-label">Eligible Pool</span>
+            <span class="stat-label">Passed Rules (Eligible)</span>
           </div>
           <div class="stat">
             <span class="stat-value" id="stat-disqualified">0</span>
@@ -219,7 +220,7 @@
                 <tr>
                   <th>User</th>
                   <th>Comment</th>
-                  <th>Follows Video Accounts</th>
+                  <th>Follows All Organizers</th>
                 </tr>
               </thead>
               <tbody id="pool-tbody"></tbody>
@@ -235,7 +236,7 @@
         <div>
           <span class="stage-kicker">GIVEAWAY DRAW</span>
           <h2 id="stage-title">Ready to Pick Winners</h2>
-          <p id="stage-subtitle" class="muted">Load comments and add the people in the video to start.</p>
+          <p id="stage-subtitle" class="muted">Add organizers + follower lists (Stage 1) and load comments to start.</p>
         </div>
         <div id="stage-required-pills" class="required-pills"></div>
       </div>

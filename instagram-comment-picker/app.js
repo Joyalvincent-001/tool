@@ -692,10 +692,45 @@
       }
     }
 
-    // 2. CSV or plain text
-    const tokens = trimmed.split(/[\r\n,;\t\s]+/);
+    // 2. Tabular CSV (including Follower Exporter UTF-8 CSV with BOM & formula-safe cells)
+    const cleanText = trimmed.replace(/^\uFEFF/, '');
+    const lines = cleanText.split(/\r?\n/).filter((l) => l.trim());
+    if (lines.length >= 2 && lines[0].includes(',')) {
+      const rows = parseCsvRows(cleanText);
+      if (rows.length >= 2) {
+        const normHeaders = rows[0].map((h) => h.toLowerCase().replace(/[\s\-_]+/g, ''));
+        const handleCol = normHeaders.findIndex((h) =>
+          ['handle', 'username', 'user', 'screenname', 'account'].includes(h)
+        );
+        const urlCol = normHeaders.findIndex((h) =>
+          ['profileurl', 'url', 'link', 'profile'].includes(h)
+        );
+        const sourceCol = normHeaders.findIndex((h) =>
+          ['sourceaccount', 'source', 'page'].includes(h)
+        );
+
+        if (handleCol !== -1 || urlCol !== -1) {
+          for (let r = 1; r < rows.length; r++) {
+            const row = rows[r];
+            if (!detectedAccount && sourceCol !== -1 && row[sourceCol]) {
+              detectedAccount = cleanHandle(String(row[sourceCol]).replace(/^'/, ''));
+            }
+            const rawHandle = handleCol !== -1 ? String(row[handleCol] || '').replace(/^'/, '') : '';
+            const rawUrl = urlCol !== -1 ? String(row[urlCol] || '').replace(/^'/, '') : '';
+            const h = cleanHandle(rawHandle) || cleanHandle(rawUrl);
+            if (h) set.add(h);
+          }
+          if (set.size > 0) {
+            return { followers: set, detectedAccount };
+          }
+        }
+      }
+    }
+
+    // 3. Plain text / simple list
+    const tokens = cleanText.split(/[\r\n,;\t\s]+/);
     for (const tok of tokens) {
-      const h = cleanHandle(tok);
+      const h = cleanHandle(tok.replace(/^'/, ''));
       if (h && h !== 'username' && h !== 'followers' && h !== 'handle') {
         set.add(h);
       }
@@ -704,7 +739,9 @@
   }
 
   // =========================================================================
-  // ELIGIBILITY & FOLLOW CHECKING
+  // ELIGIBILITY & FOLLOW CHECKING (2-STAGE PIPELINE)
+  // Stage 1: Must follow ALL organizers on Instagram
+  // Stage 2: Only organizer followers are evaluated against rules & regulations
   // =========================================================================
   function getFollowStatus(username, account) {
     const manualKey = `${username}::${account.handle}`;
@@ -719,10 +756,25 @@
     return 'unknown';
   }
 
-  function getEligiblePool() {
+  function isEntryFullyVerified(entry) {
+    if (state.accounts.length === 0) return false;
+    return state.accounts.every((acc) => {
+      const st = getFollowStatus(entry.username, acc);
+      return st === 'auto-yes' || st === 'manual-yes';
+    });
+  }
+
+  function hasRejectedFollow(entry) {
+    return state.accounts.some((acc) => {
+      const st = getFollowStatus(entry.username, acc);
+      return st === 'auto-no' || st === 'manual-no';
+    });
+  }
+
+  function evaluatePipeline() {
     const mode = els.verifyMode.value;
     const dedupe = els.optDedupe.checked;
-    const excludeVideoAccs = els.optExcludeVideoAccounts.checked;
+    const excludeOrganizers = els.optExcludeVideoAccounts.checked;
     const keyword = els.keywordFilter.value.trim().toLowerCase();
     const minMentions = Math.max(0, parseInt(els.minMentions.value, 10) || 0);
 
@@ -733,30 +785,52 @@
         .filter(Boolean)
     );
 
-    if (excludeVideoAccs) {
+    if (excludeOrganizers) {
       state.accounts.forEach((a) => excluded.add(a.handle));
     }
 
+    const missingOrganizerLists = state.accounts.filter((a) => !(a.followers instanceof Set));
+    const hasOrganizers = state.accounts.length > 0;
+    const strictGateBlocked =
+      (mode === 'strict-organizer-first' && (!hasOrganizers || missingOrganizerLists.length > 0)) ||
+      (mode === 'smart-organizer-gate' && !hasOrganizers);
+
+    // STAGE 1: Check whether commenters follow organizers on Instagram first
+    let stage1Pool = [];
+    if (strictGateBlocked) {
+      stage1Pool = [];
+    } else if (mode === 'strict-organizer-first') {
+      stage1Pool = state.comments.filter((c) =>
+        state.accounts.every((acc) => {
+          const st = getFollowStatus(c.username, acc);
+          return st === 'auto-yes' || st === 'manual-yes';
+        })
+      );
+    } else if (mode === 'smart-organizer-gate' || mode === 'hybrid') {
+      // Auto-filter against every organizer with a loaded follower list;
+      // unloaded large accounts (e.g. 111K+) are enforced in Stage 3 before confirming winners.
+      stage1Pool = state.comments.filter((c) =>
+        state.accounts.every((acc) => {
+          const st = getFollowStatus(c.username, acc);
+          if (st === 'auto-no' || st === 'manual-no') return false;
+          if (acc.followers instanceof Set) return st === 'auto-yes' || st === 'manual-yes';
+          return true;
+        })
+      );
+    } else {
+      // pick-first manual mode
+      stage1Pool = state.comments.slice();
+    }
+
+    // STAGE 2: Apply giveaway rules & regulations ONLY to commenters who passed Stage 1
     const seenUsers = new Set();
     const eligible = [];
 
-    for (const c of state.comments) {
+    for (const c of stage1Pool) {
       if (state.disqualified.has(c.username)) continue;
       if (excluded.has(c.username)) continue;
       if (keyword && !c.comment.toLowerCase().includes(keyword)) continue;
       if (minMentions > 0 && c.mentions.length < minMentions) continue;
-
-      // In hybrid mode, auto-filter against any account that has a loaded follower list
-      if (mode === 'hybrid') {
-        let passesLoadedLists = true;
-        for (const acc of state.accounts) {
-          if (acc.followers instanceof Set && !acc.followers.has(c.username)) {
-            passesLoadedLists = false;
-            break;
-          }
-        }
-        if (!passesLoadedLists) continue;
-      }
 
       if (dedupe) {
         if (seenUsers.has(c.username)) continue;
@@ -766,7 +840,18 @@
       eligible.push(c);
     }
 
-    return eligible;
+    return {
+      mode,
+      hasOrganizers,
+      missingOrganizerLists,
+      strictGateBlocked,
+      stage1Count: new Set(stage1Pool.map((c) => c.username)).size,
+      eligible,
+    };
+  }
+
+  function getEligiblePool() {
+    return evaluatePipeline().eligible;
   }
 
   // =========================================================================
@@ -796,12 +881,17 @@
     renderAll();
   }
 
-  function setAccountFollowers(handle, followerSet) {
+  function setAccountFollowers(handle, followerSet, mergeExisting = false, fileCount = 1) {
     const acc = state.accounts.find((a) => a.handle === handle);
     if (!acc) return;
-    acc.followers = followerSet;
+    if (mergeExisting && acc.followers instanceof Set) {
+      followerSet.forEach((u) => acc.followers.add(u));
+    } else {
+      acc.followers = followerSet;
+    }
     renderAll();
-    showToast(`Loaded ${followerSet.size.toLocaleString()} followers for @${handle}`);
+    const filesNote = fileCount > 1 ? ` from ${fileCount} files` : '';
+    showToast(`Loaded ${acc.followers.size.toLocaleString()} followers for @${handle}${filesNote}`);
   }
 
   // =========================================================================
@@ -811,7 +901,7 @@
     if (state.accounts.length === 0) {
       els.accountsList.innerHTML = `
         <div class="empty-state small">
-          No accounts added yet. Add the Instagram handles featured in the video, or import a comments JSON from the grabber script.
+          No organizers added yet. Add the Instagram organizer handles commenters must follow first, then upload each organizer's follower list (or leave large accounts unloaded for 2-second candidate search verification).
         </div>`;
       return;
     }
@@ -820,8 +910,8 @@
       .map((acc) => {
         const hasList = acc.followers instanceof Set;
         const badge = hasList
-          ? `<span class="pill pill-green">✓ Auto-verify (${acc.followers.size.toLocaleString()} followers)</span>`
-          : `<span class="pill pill-amber">? Manual 1-click verify</span>`;
+          ? `<span class="pill pill-green">✓ Auto-filter (${acc.followers.size.toLocaleString()} followers)</span>`
+          : `<span class="pill pill-amber">⏳ Verify via Followers Search on draw</span>`;
 
         return `
           <div class="account-row" data-handle="${escapeHtml(acc.handle)}">
@@ -830,13 +920,13 @@
               <div>${badge}</div>
             </div>
             <div class="account-actions">
-              <label class="btn btn-secondary small-btn" title="Upload JSON, CSV, or TXT follower list">
-                Upload List
-                <input type="file" accept=".json,.csv,.txt" hidden data-upload-followers="${escapeHtml(acc.handle)}" />
+              <label class="btn btn-secondary small-btn" title="Upload one or multiple JSON (e.g. followers_1.json, followers_2.json), CSV, or TXT files">
+                ${hasList ? '+ Add Files' : 'Upload List(s)'}
+                <input type="file" accept=".json,.csv,.txt" multiple hidden data-upload-followers="${escapeHtml(acc.handle)}" />
               </label>
               <button class="btn btn-ghost small-btn" type="button" data-paste-followers="${escapeHtml(acc.handle)}">Paste</button>
               ${hasList ? `<button class="btn btn-ghost small-btn" type="button" data-clear-followers="${escapeHtml(acc.handle)}">Clear List</button>` : ''}
-              <button class="btn btn-ghost small-btn danger-text" type="button" data-remove-account="${escapeHtml(acc.handle)}" title="Remove account">&times;</button>
+              <button class="btn btn-ghost small-btn danger-text" type="button" data-remove-account="${escapeHtml(acc.handle)}" title="Remove organizer">&times;</button>
             </div>
           </div>`;
       })
@@ -844,32 +934,42 @@
   }
 
   function renderStatsAndPool() {
-    const uniqueUsers = new Set(state.comments.map((c) => c.username)).size;
-    const eligible = getEligiblePool();
+    const pipeline = evaluatePipeline();
+    const { eligible, stage1Count, strictGateBlocked, hasOrganizers, missingOrganizerLists, mode } = pipeline;
 
     els.statTotal.textContent = state.comments.length.toLocaleString();
-    els.statUnique.textContent = uniqueUsers.toLocaleString();
+    els.statUnique.textContent = stage1Count.toLocaleString();
     els.statEligible.textContent = eligible.length.toLocaleString();
     els.statDisqualified.textContent = state.disqualified.size.toLocaleString();
     els.poolCountInline.textContent = eligible.length.toLocaleString();
 
     // Stage header & required pills
-    els.btnPick.disabled = eligible.length === 0 || state.isSpinning;
+    els.btnPick.disabled = eligible.length === 0 || state.isSpinning || strictGateBlocked;
     if (state.comments.length === 0) {
       els.stageTitle.textContent = 'Ready to Pick Winners';
-      els.stageSubtitle.textContent = 'Load comments and add the people in the video to start.';
+      els.stageSubtitle.textContent = 'Add organizers (Stage 1) and load comments to start.';
+    } else if ((mode === 'strict-organizer-first' || mode === 'smart-organizer-gate') && !hasOrganizers) {
+      els.stageTitle.textContent = 'Stage 1 Required: Add Organizers';
+      els.stageSubtitle.textContent = 'Add at least one Instagram organizer in Step 1 before picking winners.';
+    } else if (mode === 'strict-organizer-first' && missingOrganizerLists.length > 0) {
+      const missingHandles = missingOrganizerLists.map((a) => `@${a.handle}`).join(', ');
+      els.stageTitle.textContent = 'Stage 1 Incomplete: Upload Organizer Followers';
+      els.stageSubtitle.textContent = `Upload follower list for ${missingHandles} (or switch to Smart Organizer Gate for 100K+ accounts).`;
+    } else if (stage1Count === 0 && mode !== 'pick-first') {
+      els.stageTitle.textContent = 'No Commenters Follow Loaded Organizers';
+      els.stageSubtitle.textContent = '0 commenters passed Stage 1 (following organizers), so none reached Stage 2 rules.';
     } else if (eligible.length === 0) {
-      els.stageTitle.textContent = 'No Eligible Commenters';
-      els.stageSubtitle.textContent = 'Relax a filter or switch to "Pick first, then verify" mode.';
+      els.stageTitle.textContent = 'No Eligible Commenters After Rules';
+      els.stageSubtitle.textContent = `${stage1Count.toLocaleString()} user(s) passed Stage 1, but 0 passed the Stage 2 rules & regulations.`;
     } else {
       els.stageTitle.textContent = `${eligible.length.toLocaleString()} Eligible Commenters Ready`;
-      const loadedCount = state.accounts.filter((a) => a.followers instanceof Set).length;
-      if (state.accounts.length === 0) {
-        els.stageSubtitle.textContent = 'Tip: Add the people in the video in Step 1 to verify follow status.';
-      } else if (loadedCount === state.accounts.length && els.verifyMode.value === 'hybrid') {
-        els.stageSubtitle.textContent = `All ${eligible.length.toLocaleString()} commenters in the pool are verified followers of every account in the video.`;
+      if (missingOrganizerLists.length === 0 && mode !== 'pick-first') {
+        els.stageSubtitle.textContent = `Stage 1: ${stage1Count.toLocaleString()} follow all organizers → Stage 2: ${eligible.length.toLocaleString()} passed all rules & regulations.`;
+      } else if (mode === 'smart-organizer-gate') {
+        const pendingOrgs = missingOrganizerLists.map((a) => `@${a.handle}`).join(', ');
+        els.stageSubtitle.textContent = `Large-account gate active: candidates must be verified on ${pendingOrgs} before winner confirmation.`;
       } else {
-        els.stageSubtitle.textContent = `Picking ${els.winnersCount.value} winner(s) + ${els.backupsCount.value} backup(s) with follow verification.`;
+        els.stageSubtitle.textContent = `Picking ${els.winnersCount.value} winner(s) + ${els.backupsCount.value} backup(s) with organizer follow verification.`;
       }
     }
 
@@ -930,50 +1030,103 @@
   function renderWinnerCard(entry, index, isBackup) {
     const label = isBackup ? `Backup #${index + 1}` : `Winner #${index + 1}`;
     const igUrl = `https://www.instagram.com/${encodeURIComponent(entry.username)}/`;
+    const confirmed = isEntryFullyVerified(entry);
+    const rejected = hasRejectedFollow(entry);
+    const roleStr = isBackup ? 'backup' : 'winner';
+
+    const statusBadge =
+      state.accounts.length === 0
+        ? ''
+        : confirmed
+        ? `<span class="pill pill-green">✓ Confirmed ${isBackup ? 'Backup' : 'Winner'}</span>`
+        : rejected
+        ? `<span class="pill pill-red">✗ Not Following</span>`
+        : `<span class="pill pill-amber">⏳ Pending Organizer Check</span>`;
+
+    const cardStateClass =
+      state.accounts.length === 0
+        ? ''
+        : confirmed
+        ? 'confirmed-card'
+        : 'pending-card';
 
     const checklistHtml =
       state.accounts.length === 0
-        ? `<div class="muted small-text">No required accounts configured.</div>`
+        ? `<div class="muted small-text">No organizers configured.</div>`
         : state.accounts
             .map((acc) => {
               const st = getFollowStatus(entry.username, acc);
-              let pillHtml = '';
               if (st === 'auto-yes') {
-                pillHtml = `<span class="pill pill-green">✓ Follows @${escapeHtml(acc.handle)}</span>`;
-              } else if (st === 'auto-no') {
-                pillHtml = `<span class="pill pill-red">✗ Not in @${escapeHtml(acc.handle)}'s list</span>`;
-              } else if (st === 'manual-yes') {
-                pillHtml = `<button type="button" class="pill pill-green pill-interactive" data-toggle-check="${escapeHtml(entry.username)}::${escapeHtml(acc.handle)}">✓ Confirmed @${escapeHtml(acc.handle)}</button>`;
-              } else if (st === 'manual-no') {
-                pillHtml = `<button type="button" class="pill pill-red pill-interactive" data-toggle-check="${escapeHtml(entry.username)}::${escapeHtml(acc.handle)}">✗ Not following @${escapeHtml(acc.handle)}</button>`;
-              } else {
-                pillHtml = `<button type="button" class="pill pill-amber pill-interactive" data-toggle-check="${escapeHtml(entry.username)}::${escapeHtml(acc.handle)}" title="Click to mark as Confirmed or Not Following">? Check @${escapeHtml(acc.handle)}</button>`;
+                return `
+                  <div class="verify-row">
+                    <span class="pill pill-green">✓ Follows @${escapeHtml(acc.handle)} (List verified)</span>
+                  </div>`;
+              }
+              if (st === 'auto-no') {
+                return `
+                  <div class="verify-row">
+                    <span class="pill pill-red">✗ Not in @${escapeHtml(acc.handle)}'s list</span>
+                  </div>`;
+              }
+              if (st === 'manual-yes') {
+                return `
+                  <div class="verify-row">
+                    <button type="button" class="pill pill-green pill-interactive" data-toggle-check="${escapeHtml(entry.username)}::${escapeHtml(acc.handle)}" title="Click to change status">✓ Confirmed follows @${escapeHtml(acc.handle)}</button>
+                  </div>`;
               }
 
+              // Unloaded large account (e.g. 111K followers) — 2-second Followers Search workflow
               return `
-                <div class="verify-row">
-                  ${pillHtml}
-                  <a href="${igUrl}" target="_blank" rel="noopener noreferrer">Open Profile ↗</a>
+                <div class="verify-row-stack">
+                  <div class="verify-row">
+                    <span class="pill pill-amber">⏳ Check @${escapeHtml(acc.handle)}</span>
+                    <button
+                      type="button"
+                      class="btn btn-ghost small-btn"
+                      data-copy-search-org="${escapeHtml(entry.username)}::${escapeHtml(acc.handle)}"
+                      title="Copies @${escapeHtml(entry.username)} and opens @${escapeHtml(acc.handle)}'s Followers page so you can paste into Search"
+                    >
+                      Copy @user &amp; Search @${escapeHtml(acc.handle)} ↗
+                    </button>
+                  </div>
+                  <div class="verify-actions">
+                    <button
+                      type="button"
+                      class="btn small-btn verify-btn-yes"
+                      data-mark-yes="${escapeHtml(entry.username)}::${escapeHtml(acc.handle)}"
+                    >
+                      ✓ Follows
+                    </button>
+                    <button
+                      type="button"
+                      class="btn small-btn verify-btn-no"
+                      data-disqualify="${escapeHtml(entry.username)}"
+                      data-role="${roleStr}"
+                      data-index="${index}"
+                    >
+                      ✗ Not Following (Re-roll)
+                    </button>
+                  </div>
                 </div>`;
             })
             .join('');
 
     return `
-      <article class="winner-card ${isBackup ? 'backup-card' : ''}">
+      <article class="winner-card ${isBackup ? 'backup-card' : ''} ${cardStateClass}">
         <div class="winner-top">
           <span class="winner-rank">${label}</span>
-          <a class="btn btn-ghost small-btn" href="${igUrl}" target="_blank" rel="noopener noreferrer">View Profile ↗</a>
+          ${statusBadge}
         </div>
         <a class="winner-handle" href="${igUrl}" target="_blank" rel="noopener noreferrer">@${escapeHtml(entry.username)}</a>
         <div class="winner-comment">"${escapeHtml(entry.comment)}"</div>
         <div class="verify-checklist">${checklistHtml}</div>
         <div class="winner-footer">
-          <span class="muted small-text">${entry.mentions.length ? `${entry.mentions.length} tag(s)` : 'Comment verified'}</span>
+          <a class="muted small-text" href="${igUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">View Profile ↗</a>
           <button
             class="btn btn-ghost small-btn danger-text"
             type="button"
             data-disqualify="${escapeHtml(entry.username)}"
-            data-role="${isBackup ? 'backup' : 'winner'}"
+            data-role="${roleStr}"
             data-index="${index}"
           >
             Disqualify &amp; Re-roll
@@ -984,8 +1137,16 @@
 
   function renderResults() {
     const hasResults = state.winners.length > 0 || state.backups.length > 0;
+    const allMainConfirmed =
+      state.winners.length > 0 &&
+      (state.accounts.length === 0 || state.winners.every(isEntryFullyVerified));
+
     els.btnResetDraw.hidden = !hasResults;
     els.btnCopyResults.hidden = !hasResults;
+    els.btnCopyResults.disabled = !allMainConfirmed;
+    els.btnCopyResults.textContent = allMainConfirmed
+      ? 'Copy Announcement'
+      : 'Confirm Organizer Follows to Copy';
     els.btnExportAudit.hidden = !hasResults;
 
     els.winnersSection.hidden = state.winners.length === 0;
@@ -1168,7 +1329,15 @@
       },
       {
         handle: 'arjun.films',
-        followers: null, // Demonstrates 1-click manual verification alongside auto-verification!
+        followers: new Set([
+          'ananya.designs',
+          'rahul_vlogs',
+          'meera.kerala',
+          'dev_captures',
+          'sanjay.edits',
+          'liya_thomas',
+          'nisha.studio',
+        ]), // aravind_m follows @mosaicmyth only, so Stage 1 filters them out!
       },
     ];
 
@@ -1176,12 +1345,12 @@
       makeCommentObj('ananya.designs', 'This transition is unreal!! @meera.kerala @rahul_vlogs', '', 1),
       makeCommentObj('rahul_vlogs', 'Count me in for the giveaway! Loved the lighting @dev_captures', '', 2),
       makeCommentObj('meera.kerala', 'Following both pages! Best collab this month @ananya.designs', '', 3),
-      makeCommentObj('non_follower_99', 'Awesome video! Hope I win!', '', 4),
+      makeCommentObj('non_follower_99', 'Awesome video! Hope I win! @friend1 @friend2', '', 4),
       makeCommentObj('dev_captures', 'That beat drop at 0:12 hit so hard @sanjay.edits', '', 5),
       makeCommentObj('sanjay.edits', 'Need the breakdown for this reel! @liya_thomas', '', 6),
       makeCommentObj('liya_thomas', 'Obsessed with this edit! @nisha.studio', '', 7),
       makeCommentObj('random_lurker', 'First!!', '', 8),
-      makeCommentObj('aravind_m', 'Huge fan of both of you, fingers crossed!', '', 9),
+      makeCommentObj('aravind_m', 'Huge fan of both of you, fingers crossed! @friend1', '', 9),
       makeCommentObj('nisha.studio', 'The colour grade is chef kiss @ananya.designs', '', 10),
     ];
 
@@ -1193,7 +1362,7 @@
     els.backupsCount.value = '2';
 
     renderAll();
-    showToast('Loaded demo giveaway: 10 comments, 2 video accounts (1 auto-verified, 1 manual)');
+    showToast('Loaded demo: 10 comments, 2 organizers (7 follow both organizers → rules applied next)');
   }
 
   // =========================================================================
@@ -1341,18 +1510,26 @@
     }
   });
 
-  els.accountsList.addEventListener('change', (e) => {
+  els.accountsList.addEventListener('change', async (e) => {
     const input = e.target.closest('[data-upload-followers]');
-    if (!input || !input.files || !input.files[0]) return;
+    if (!input || !input.files || input.files.length === 0) return;
     const handle = input.dataset.uploadFollowers;
-    readFileAsText(input.files[0], (text) => {
+    const files = Array.from(input.files);
+
+    const combined = new Set();
+    for (const file of files) {
+      const text = await file.text();
       const { followers } = parseFollowersInput(text);
-      if (followers.size === 0) {
-        showToast('No follower usernames found in that file.');
-        return;
-      }
-      setAccountFollowers(handle, followers);
-    });
+      followers.forEach((u) => combined.add(u));
+    }
+
+    if (combined.size === 0) {
+      showToast('No follower usernames found in the selected file(s).');
+      input.value = '';
+      return;
+    }
+
+    setAccountFollowers(handle, combined, true, files.length);
     input.value = '';
   });
 
@@ -1437,7 +1614,7 @@
   els.btnCopyResults.addEventListener('click', copyAnnouncement);
   els.btnExportAudit.addEventListener('click', exportAuditJson);
 
-  // Winner & Backup card delegated actions (Disqualify + Manual verify toggle)
+  // Winner & Backup card delegated actions (Disqualify, Copy & Search Organizer, Manual verify)
   [els.winnersGrid, els.backupsGrid].forEach((grid) => {
     grid.addEventListener('click', (e) => {
       const disqBtn = e.target.closest('[data-disqualify]');
@@ -1447,6 +1624,27 @@
           disqBtn.dataset.role,
           parseInt(disqBtn.dataset.index, 10)
         );
+        return;
+      }
+      const copySearchBtn = e.target.closest('[data-copy-search-org]');
+      if (copySearchBtn) {
+        const [candidateUser, orgHandle] = copySearchBtn.dataset.copySearchOrg.split('::');
+        if (candidateUser && orgHandle) {
+          navigator.clipboard.writeText(candidateUser).catch(() => {});
+          window.open(
+            `https://www.instagram.com/${encodeURIComponent(orgHandle)}/followers/`,
+            '_blank',
+            'noopener,noreferrer'
+          );
+          showToast(`Copied "${candidateUser}" — paste it into @${orgHandle}'s Followers Search box.`);
+        }
+        return;
+      }
+      const markYesBtn = e.target.closest('[data-mark-yes]');
+      if (markYesBtn) {
+        state.manualChecks.set(markYesBtn.dataset.markYes, 'yes');
+        renderAll();
+        showToast('Marked as confirmed follower!');
         return;
       }
       const checkBtn = e.target.closest('[data-toggle-check]');
