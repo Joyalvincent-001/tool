@@ -310,6 +310,115 @@
     running = false;
   }
 
+  function appearsAfterSuggestedHeading(el, dialog) {
+    const nodes = dialog.querySelectorAll('h1, h2, h3, h4, h5, h6, span, div');
+    for (const node of nodes) {
+      if (node.children.length > 0 && !/^H[1-6]$/.test(node.tagName)) continue;
+      const t = (node.textContent || '').trim();
+      if (/^suggested for you$/i.test(t)) {
+        if ((node.compareDocumentPosition(el) & 4) !== 0) return true;
+      }
+    }
+    return false;
+  }
+
+  function setNativeInputValue(input, value) {
+    const proto = window.HTMLInputElement.prototype;
+    const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+    if (setter) {
+      setter.call(input, value);
+    } else {
+      input.value = value;
+    }
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  // ---- 111K+ SAFE CANDIDATE VERIFIER (USES INSTAGRAM FOLLOWERS SEARCH) ----
+  async function runVerifyCandidates(handles) {
+    if (running) return;
+    const dialog = document.querySelector('div[role="dialog"]');
+    if (!dialog) {
+      const err = 'Open the organizer\'s Followers popup on Instagram first, then click Check.';
+      showBanner(err, false);
+      hideBannerLater(4500);
+      notifyPopup({ running: false, error: true, title: 'Followers Popup Not Open', detail: err });
+      return;
+    }
+
+    const searchInput = dialog.querySelector('input[placeholder*="Search" i], input[aria-label*="Search" i], input[type="text"]');
+    if (!searchInput) {
+      const err = 'Could not find the Search box inside the Followers popup.';
+      showBanner(err, false);
+      hideBannerLater(4500);
+      notifyPopup({ running: false, error: true, title: 'Search Box Not Found', detail: err });
+      return;
+    }
+
+    running = true;
+    stopRequested = false;
+
+    const account = (location.pathname.split('/').filter(Boolean)[0] || 'organizer').toLowerCase();
+    const results = [];
+    const confirmedFollowers = [];
+
+    for (let i = 0; i < handles.length; i++) {
+      if (stopRequested) break;
+      const target = cleanHandle(handles[i]);
+      if (!target) continue;
+
+      const msg = `Checking @${target} in @${account}'s followers (${i + 1}/${handles.length})...`;
+      showBanner(msg, true);
+      notifyPopup({ running: true, title: 'Checking Followers', detail: msg, verifyResults: results });
+
+      searchInput.focus();
+      setNativeInputValue(searchInput, target);
+      await sleep(1600);
+
+      let found = false;
+      const links = dialog.querySelectorAll('a[href^="/"]');
+      for (const a of links) {
+        if (appearsAfterSuggestedHeading(a, dialog)) continue;
+        const h = extractHandle(a.getAttribute('href'));
+        if (h === target) {
+          found = true;
+          break;
+        }
+      }
+
+      results.push({ handle: target, follows: found });
+      if (found) confirmedFollowers.push(target);
+
+      setNativeInputValue(searchInput, '');
+      await sleep(500);
+    }
+
+    if (confirmedFollowers.length > 0) {
+      const filename = `ig-followers-${account}-verified.json`;
+      downloadJson(filename, {
+        source: 'ig-followers-verifier-ext',
+        account,
+        exportedAt: new Date().toISOString(),
+        checkedCount: results.length,
+        totalFollowers: confirmedFollowers.length,
+        followers: confirmedFollowers,
+        results,
+      });
+    }
+
+    const summary = `Checked ${results.length} user(s) on @${account}: ${confirmedFollowers.length} following.`;
+    showBanner(summary, false);
+    hideBannerLater(5000);
+    notifyPopup({
+      running: false,
+      done: true,
+      title: 'Verification Complete',
+      detail: summary,
+      verifyResults: results,
+    });
+    running = false;
+  }
+
   // ---- FOLLOWERS GRABBER ----
   async function runGrabFollowers() {
     if (running) return;
@@ -344,6 +453,7 @@
       if (stopRequested) break;
       const before = followers.size;
       dialog.querySelectorAll('a[href^="/"]').forEach((a) => {
+        if (appearsAfterSuggestedHeading(a, dialog)) return;
         const h = extractHandle(a.getAttribute('href'));
         if (h && h !== account) followers.add(h);
       });
@@ -382,6 +492,9 @@
       sendResponse({ ok: true });
     } else if (msg.type === 'START_GRAB_FOLLOWERS') {
       runGrabFollowers();
+      sendResponse({ ok: true });
+    } else if (msg.type === 'START_VERIFY_CANDIDATES') {
+      runVerifyCandidates(Array.isArray(msg.handles) ? msg.handles : []);
       sendResponse({ ok: true });
     } else if (msg.type === 'STOP_GRAB') {
       stopRequested = true;

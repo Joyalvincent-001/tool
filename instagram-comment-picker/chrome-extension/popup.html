@@ -27,6 +27,21 @@
       </button>
     </div>
 
+    <div class="verify-box">
+      <label for="verify-handles" class="verify-label">
+        Check Specific User(s) in Open Followers (111K+ Safe)
+      </label>
+      <textarea
+        id="verify-handles"
+        rows="2"
+        placeholder="@candidate1, @candidate2 (checks via Followers Search)"
+      ></textarea>
+      <button id="btn-verify-candidates" class="btn btn-secondary" type="button">
+        Check If Following Organizer
+      </button>
+      <div id="verify-results" class="verify-results" hidden></div>
+    </div>
+
     <div id="status-box" class="status-box" hidden>
       <div id="status-title" class="status-title">Idle</div>
       <div id="status-detail" class="status-detail"></div>

@@ -87,3 +87,58 @@ footer {
   text-align: center;
   padding-top: 2px;
 }
+
+.verify-box {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.verify-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+#verify-handles {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.3);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.verify-results {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 120px;
+  overflow-y: auto;
+  margin-top: 4px;
+}
+
+.verify-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.verify-yes {
+  background: rgba(34, 197, 94, 0.14);
+  color: #86efac;
+}
+
+.verify-no {
+  background: rgba(244, 63, 94, 0.14);
+  color: #fda4af;
+}
