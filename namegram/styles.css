@@ -298,6 +298,54 @@ main {
   color: var(--ink);
 }
 
+.ai-boost-bar {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+
+.ai-boost-bar summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #4338ca;
+  user-select: none;
+}
+
+.ai-boost-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ai-boost-row input {
+  flex: 1;
+  min-width: 240px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+
+.ai-key-status {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.card-tagline {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: -4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Results Toolbar */
 .results-section {
   padding: 28px 0 60px;

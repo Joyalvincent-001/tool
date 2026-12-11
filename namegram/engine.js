@@ -1,7 +1,11 @@
 /**
- * NameGram Linguistic Name Generation Engine (Universal: Browser + Node.js)
- * Generates Namelix-style brandable business names across multiple naming styles,
- * randomness tiers, and length targets, plus social-safe handles and smart alternatives.
+ * NameGram Semantic & Phonetic Business Name Engine (Universal: Browser + Node.js)
+ *
+ * Replaces blind syllable gluing with:
+ *  1. Industry / niche semantic detection & curated domain vocabulary
+ *  2. True overlap portmanteau blending & clean phonetic suffix joining
+ *  3. Pronounceability & brand-quality scoring (rejects awkward clusters)
+ *  4. Relevance-ranked results with a short brand angle/tagline per name
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -10,77 +14,120 @@
     root.NameGramEngine = factory();
   }
 })(typeof self !== 'undefined' ? self : this, function () {
-  const BRANDABLE_SUFFIXES = [
-    'ly', 'ify', 'io', 'ia', 'ix', 'ex', 'ox', 'ux', 'ora', 'ara', 'era', 'ova',
-    'iva', 'alo', 'elo', 'ilo', 'ulo', 'ino', 'ano', 'eno', 'zy', 'sy', 'vy',
-    'fy', 'ry', 'ny', 'ta', 'ra', 'la', 'na', 'za', 'xa', 'is', 'os', 'us', 'as',
-    'eo', 'ai', 'on', 'en', 'an', 'in', 'um', 'ium', 'iq', 'ic', 'ax', 'az'
+  // Curated industry semantic graphs: triggers -> on-brand roots, modifiers, suffixes, taglines
+  const NICHES = [
+    {
+      id: 'coffee',
+      triggers: ['coffee', 'cafe', 'espresso', 'latte', 'brew', 'roast', 'bean', 'barista', 'tea', 'matcha', 'bakery', 'drink'],
+      nouns: ['roast', 'brew', 'bean', 'crema', 'cup', 'pour', 'drip', 'steam', 'aroma', 'grind', 'kettle', 'leaf', 'mug', 'press'],
+      adjs: ['velvet', 'amber', 'morning', 'golden', 'roasted', 'daily', 'warm', 'slow', 'copper', 'wild', 'kind', 'ritual', 'first'],
+      suffixes: ['house', 'bar', 'folk', 'club', 'roasters', 'co', 'craft', 'room', 'lab', 'press', 'table', 'guild', 'works'],
+      tagline: 'Warm, memorable food & beverage brand'
+    },
+    {
+      id: 'fashion',
+      triggers: ['fashion', 'clothing', 'streetwear', 'apparel', 'wear', 'shirt', 'hoodie', 'sneaker', 'shoe', 'dress', 'boutique', 'style', 'luxury', 'jewelry', 'bag', 'garment', 'textile'],
+      nouns: ['thread', 'stitch', 'loom', 'cloth', 'cut', 'drape', 'form', 'wear', 'label', 'archive', 'atelier', 'wardrobe', 'silhouette', 'fabric'],
+      adjs: ['raw', 'mono', 'noir', 'velvet', 'pure', 'urban', 'tailored', 'fine', 'bold', 'crisp', 'modern', 'atelier', 'quiet'],
+      suffixes: ['club', 'studio', 'house', 'label', 'co', 'wear', 'supply', 'goods', 'collective', 'district', 'edit', 'form'],
+      tagline: 'Editorial apparel & lifestyle label'
+    },
+    {
+      id: 'tech',
+      triggers: ['tech', 'ai', 'saas', 'software', 'app', 'cloud', 'code', 'dev', 'data', 'cyber', 'bot', 'agent', 'auto', 'api', 'platform', 'tool', 'digital', 'web', 'startup', 'analytics', 'sync'],
+      nouns: ['stack', 'grid', 'pulse', 'node', 'flow', 'spark', 'core', 'shift', 'logic', 'pilot', 'mesh', 'vector', 'signal', 'forge', 'layer', 'beam'],
+      adjs: ['swift', 'clear', 'hyper', 'open', 'smart', 'rapid', 'prime', 'next', 'linear', 'bright', 'metric', 'true', 'instant'],
+      suffixes: ['labs', 'hq', 'io', 'ai', 'base', 'hub', 'deck', 'works', 'kit', 'os', 'cloud', 'scale', 'pilot', 'sync'],
+      tagline: 'Clean, scalable tech & SaaS identity'
+    },
+    {
+      id: 'agency',
+      triggers: ['agency', 'marketing', 'brand', 'design', 'creative', 'media', 'social', 'ads', 'seo', 'content', 'video', 'film', 'studio', 'growth', 'pr', 'copy', 'creator', 'podcast'],
+      nouns: ['story', 'frame', 'signal', 'spark', 'voice', 'craft', 'canvas', 'motion', 'reel', 'orbit', 'echo', 'impact', 'prism', 'brief'],
+      adjs: ['bold', 'vivid', 'sharp', 'loud', 'bright', 'clever', 'fresh', 'prime', 'modern', 'kinetic', 'native', 'north'],
+      suffixes: ['studio', 'agency', 'media', 'collective', 'works', 'house', 'lab', 'group', 'co', 'craft', 'room', 'dept'],
+      tagline: 'Distinctive creative & growth agency name'
+    },
+    {
+      id: 'fitness',
+      triggers: ['fitness', 'gym', 'workout', 'health', 'wellness', 'yoga', 'pilates', 'run', 'sport', 'athlete', 'nutrition', 'protein', 'supplement', 'coach', 'train', 'active'],
+      nouns: ['stride', 'peak', 'pulse', 'pace', 'core', 'form', 'lift', 'tempo', 'grit', 'vital', 'kinetic', 'stance', 'sprint', 'vigor'],
+      adjs: ['active', 'prime', 'pure', 'swift', 'iron', 'elevated', 'daily', 'true', 'bold', 'strong', 'vital', 'peak'],
+      suffixes: ['club', 'lab', 'fit', 'athletics', 'haus', 'co', 'house', 'crew', 'method', 'hub', 'collective'],
+      tagline: 'Energetic health & performance brand'
+    },
+    {
+      id: 'beauty',
+      triggers: ['beauty', 'skin', 'skincare', 'cosmetic', 'makeup', 'glow', 'hair', 'salon', 'spa', 'perfume', 'fragrance', 'serum', 'care', 'organic', 'natural'],
+      nouns: ['glow', 'dew', 'petal', 'silk', 'aura', 'balm', 'bloom', 'mist', 'veil', 'radiance', 'botanical', 'nectar', 'velvet'],
+      adjs: ['pure', 'luminous', 'bare', 'soft', 'clean', 'calm', 'kind', 'botanic', 'golden', 'sheer', 'fresh', 'dewy'],
+      suffixes: ['skin', 'beauty', 'care', 'lab', 'atelier', 'co', 'rituals', 'botanicals', 'house', 'studio', 'bar'],
+      tagline: 'Refined skincare & beauty identity'
+    },
+    {
+      id: 'finance',
+      triggers: ['finance', 'fintech', 'money', 'bank', 'pay', 'payment', 'invest', 'wealth', 'crypto', 'trade', 'tax', 'accounting', 'capital', 'fund', 'credit', 'budget'],
+      nouns: ['ledger', 'vault', 'mint', 'capital', 'crest', 'yield', 'harbor', 'summit', 'meridian', 'tally', 'coin', 'bridge', 'anchor'],
+      adjs: ['clear', 'true', 'steady', 'prime', 'bright', 'noble', 'open', 'swift', 'solid', 'fair', 'north'],
+      suffixes: ['pay', 'fi', 'capital', 'vault', 'hq', 'wealth', 'mint', 'base', 'flow', 'bridge', 'co'],
+      tagline: 'Trustworthy modern finance brand'
+    },
+    {
+      id: 'commerce',
+      triggers: ['shop', 'store', 'ecommerce', 'mart', 'retail', 'product', 'goods', 'market', 'craft', 'gift', 'home', 'decor', 'furniture', 'candle', 'ceramic'],
+      nouns: ['goods', 'hearth', 'haven', 'grove', 'craft', 'market', 'pantry', 'corner', 'parcel', 'nest', 'shelf', 'porch', 'loom'],
+      adjs: ['kind', 'warm', 'modern', 'honest', 'simple', 'good', 'crafted', 'everyday', 'coastal', 'linen', 'cedar'],
+      suffixes: ['goods', 'co', 'house', 'market', 'shop', 'supply', 'home', 'collective', 'studio', 'store', 'cart'],
+      tagline: 'Approachable retail & D2C brand'
+    },
+    {
+      id: 'travel',
+      triggers: ['travel', 'trip', 'tour', 'hotel', 'stay', 'flight', 'explore', 'adventure', 'camp', 'outdoor', 'resort', 'nomad', 'auto', 'car', 'garage', 'ride', 'drive'],
+      nouns: ['compass', 'horizon', 'trail', 'roam', 'atlas', 'drift', 'voyage', 'wayfare', 'ridge', 'coast', 'route', 'trek', 'torque', 'motor'],
+      adjs: ['wild', 'far', 'open', 'free', 'north', 'coastal', 'roaming', 'swift', 'grand', 'wander', 'nomad'],
+      suffixes: ['co', 'club', 'ways', 'trails', 'stays', 'expeditions', 'collective', 'guide', 'garage', 'works'],
+      tagline: 'Evocative travel & lifestyle brand'
+    },
+    {
+      id: 'education',
+      triggers: ['learn', 'edu', 'education', 'course', 'school', 'academy', 'tutor', 'study', 'book', 'read', 'skill', 'mentor', 'career', 'job', 'hire'],
+      nouns: ['spark', 'quest', 'path', 'mentor', 'craft', 'bridge', 'campus', 'folio', 'atlas', 'beacon', 'guild', 'ladder'],
+      adjs: ['bright', 'clear', 'next', 'open', 'clever', 'sharp', 'wise', 'forward', 'elevate'],
+      suffixes: ['academy', 'lab', 'path', 'hub', 'school', 'prep', 'hq', 'guild', 'works', 'ly'],
+      tagline: 'Clear, credible learning brand'
+    }
   ];
 
-  const BRANDABLE_PREFIXES = [
-    've', 'zo', 'ka', 'lu', 'mi', 'no', 'ra', 'so', 'ta', 'va', 'xa', 'zi',
-    'ae', 'au', 'eu', 'nu', 're', 'co', 'de', 'el', 'in', 'or', 'un', 'vi',
-    'zy', 'ky', 'ny', 'ry', 'sy', 'vy', 'al', 'ar', 'av', 'ev', 'iv', 'ov'
-  ];
-
-  const COMPOUND_MODIFIERS = {
-    prefixes: [
-      'bright', 'swift', 'pure', 'true', 'bold', 'clear', 'peak', 'prime', 'spark',
-      'craft', 'mint', 'nova', 'aura', 'pulse', 'vivid', 'crisp', 'core', 'next',
-      'open', 'kind', 'wild', 'warm', 'deep', 'high', 'blue', 'gold', 'sage', 'fern',
-      'velvet', 'amber', 'cedar', 'lunar', 'solar', 'urban', 'north', 'ever', 'good'
-    ],
-    suffixes: [
-      'labs', 'hub', 'flow', 'nest', 'mint', 'craft', 'works', 'loom', 'forge',
-      'wave', 'bloom', 'spark', 'pulse', 'grid', 'base', 'dock', 'house', 'studio',
-      'lane', 'path', 'mark', 'leaf', 'root', 'stone', 'ridge', 'cove', 'field',
-      'yard', 'club', 'co', 'box', 'kit', 'deck', 'loop', 'shift', 'scale', 'space',
-      'line', 'ware', 'mode', 'drop', 'spot', 'vault', 'press', 'room', 'bench'
-    ]
+  // Fallback high-taste general brand vocabulary (used only when no specific niche matches)
+  const GENERAL_VOCAB = {
+    nouns: ['craft', 'spark', 'pulse', 'loom', 'forge', 'haven', 'crest', 'grove', 'beacon', 'harbor', 'prism', 'summit'],
+    adjs: ['bright', 'swift', 'pure', 'bold', 'clear', 'prime', 'kind', 'modern', 'true', 'vivid', 'crisp', 'north'],
+    suffixes: ['co', 'labs', 'studio', 'works', 'hub', 'house', 'club', 'craft', 'base', 'hq', 'collective'],
+    tagline: 'Clean, modern brand identity'
   };
 
-  const EVOCATIVE_WORDS = [
-    'solstice', 'velvet', 'kestrel', 'halcyon', 'meridian', 'canopy', 'ember',
-    'zephyr', 'atelier', 'mosaic', 'prism', 'harbor', 'summit', 'meadow', 'horizon',
-    'cobalt', 'saffron', 'juniper', 'indigo', 'cypress', 'quartz', 'monarch',
-    'cascade', 'verve', 'kinship', 'lumen', 'solace', 'haven', 'vanguard', 'origin',
-    'orbit', 'drift', 'tide', 'glint', 'crest', 'hearth', 'spire', 'flint', 'grove'
-  ];
-
-  const NON_ENGLISH_ROOTS = [
-    { word: 'luma', hint: 'light' },
-    { word: 'vera', hint: 'truth' },
-    { word: 'sora', hint: 'sky' },
-    { word: 'kora', hint: 'heart' },
-    { word: 'nexo', hint: 'link' },
-    { word: 'velo', hint: 'swift' },
-    { word: 'mira', hint: 'wonder' },
-    { word: 'sana', hint: 'pure' },
-    { word: 'zara', hint: 'bloom' },
-    { word: 'tala', hint: 'star' },
-    { word: 'viva', hint: 'alive' },
-    { word: 'kasa', hint: 'home' },
-    { word: 'faro', hint: 'beacon' },
-    { word: 'alba', hint: 'dawn' },
-    { word: 'alto', hint: 'peak' },
-    { word: 'brava', hint: 'bold' },
-    { word: 'calma', hint: 'calm' },
-    { word: 'dora', hint: 'gift' },
-    { word: 'fiori', hint: 'floral' },
-    { word: 'kibo', hint: 'hope' },
-    { word: 'nori', hint: 'rule' },
-    { word: 'puro', hint: 'clean' },
-    { word: 'rivo', hint: 'stream' },
-    { word: 'solis', hint: 'sun' },
-    { word: 'terra', hint: 'earth' },
-    { word: 'viento', hint: 'wind' }
+  // Smooth, real-brandable suffixes (only applied when phonetic seam is clean)
+  const CLEAN_SUFFIXES = [
+    { suf: 'ly', needsConsonantEnd: true, tag: 'Modern SaaS / consumer style' },
+    { suf: 'ify', needsConsonantEnd: true, tag: 'Action-oriented brandable' },
+    { suf: 'io', needsConsonantEnd: true, tag: 'Crisp tech-forward name' },
+    { suf: 'ia', needsConsonantEnd: true, tag: 'Smooth, memorable brandable' },
+    { suf: 'ora', needsConsonantEnd: true, tag: 'Warm, premium brandable' },
+    { suf: 'era', needsConsonantEnd: true, tag: 'Editorial, timeless feel' },
+    { suf: 'iva', needsConsonantEnd: true, tag: 'Energetic, distinctive name' },
+    { suf: 'ix', needsConsonantEnd: true, tag: 'Short, punchy brandable' },
+    { suf: 'sy', needsConsonantEnd: true, tag: 'Friendly, approachable brand' },
+    { suf: 'ry', needsConsonantEnd: true, tag: 'Craft-focused brandable' },
+    { suf: 'hq', needsConsonantEnd: false, tag: 'Authority hub naming' },
+    { suf: 'co', needsConsonantEnd: false, tag: 'Clean modern company name' }
   ];
 
   const STOP_WORDS = new Set([
     'a', 'an', 'the', 'and', 'or', 'but', 'for', 'with', 'that', 'this', 'from',
     'your', 'our', 'we', 'you', 'to', 'of', 'in', 'on', 'at', 'by', 'is', 'are',
     'be', 'as', 'it', 'into', 'about', 'make', 'making', 'build', 'building',
-    'business', 'company', 'brand', 'app', 'site', 'store', 'shop', 'online'
+    'business', 'company', 'brand', 'name', 'names', 'online', 'best', 'good',
+    'new', 'my', 'get', 'want', 'need', 'help', 'service', 'services'
   ]);
 
   const BRAND_PALETTES = [
@@ -108,7 +155,7 @@
 
   function cleanWords(text) {
     if (!text) return [];
-    return text
+    return String(text)
       .toLowerCase()
       .replace(/[^a-z0-9\s-]/g, ' ')
       .split(/[\s-]+/)
@@ -122,11 +169,7 @@
   }
 
   function titleCase(str) {
-    return str.split(' ').map(capitalize).join(' ');
-  }
-
-  function pickRandom(arr) {
-    return arr[Math.floor(Math.random() * arr.length)];
+    return str.split(/\s+/).map(capitalize).join(' ');
   }
 
   function shuffle(arr) {
@@ -136,16 +179,6 @@
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
     return copy;
-  }
-
-  function getStem(word, minLen = 3, maxLen = 5) {
-    if (word.length <= minLen) return word;
-    const cut = Math.min(maxLen, Math.max(minLen, Math.ceil(word.length * 0.65)));
-    let stem = word.slice(0, cut);
-    if (stem.length > 3 && stem[stem.length - 1] === stem[stem.length - 2]) {
-      stem = stem.slice(0, -1);
-    }
-    return stem;
   }
 
   function toInstagramHandle(name) {
@@ -165,16 +198,14 @@
       `get${clean}`,
       `${clean}.co`,
       `try${clean}`,
-      `${clean}app`,
       `the${clean}`,
-      `${clean}official`,
       `${clean}studio`,
-      `${clean}.hq`,
+      `${clean}official`,
       `hello${clean}`,
+      `${clean}.hq`,
       `use${clean}`,
       `${clean}labs`,
-      `weare${clean}`,
-      `${clean}_co`
+      `weare${clean}`
     ];
     if (kw && !clean.includes(kw)) {
       candidates.splice(3, 0, `${clean}${kw}`, `${clean}.${kw}`);
@@ -191,164 +222,263 @@
     return result;
   }
 
-  function makeBrandable(seeds, randomness) {
-    const results = [];
-    for (const word of seeds) {
-      const stem = getStem(word, 3, 5);
-      const shortStem = getStem(word, 2, 4);
-      const suffixes = shuffle(BRANDABLE_SUFFIXES).slice(0, randomness === 'high' ? 8 : 5);
-      for (const suf of suffixes) {
-        const joined =
-          /[aeiou]$/.test(stem) && /^[aeiou]/.test(suf)
-            ? stem.slice(0, -1) + suf
-            : stem + suf;
-        results.push({ name: capitalize(joined), style: 'brandable' });
+  /**
+   * Detect matching niches from user keywords + description.
+   * Uses exact word or >=4-char prefix matching so "app" never falsely matches "apparel".
+   */
+  function detectContext(seeds) {
+    const matched = [];
+    for (const niche of NICHES) {
+      let hits = 0;
+      for (const s of seeds) {
+        if (
+          niche.triggers.some(
+            t => s === t || (s.length >= 4 && (t.startsWith(s) || s.startsWith(t)))
+          )
+        ) {
+          // Domain-specific keywords (e.g. "fitness", "coffee") outweigh generic ones ("app", "tool")
+          hits += GENERIC_CATEGORY_WORDS.has(s) ? 0.35 : 1;
+        }
       }
-      const prefixes = shuffle(BRANDABLE_PREFIXES).slice(0, 3);
-      for (const pre of prefixes) {
-        results.push({ name: capitalize(pre + shortStem), style: 'brandable' });
-      }
+      if (hits > 0) matched.push({ niche, hits });
     }
-    if (seeds.length >= 2) {
-      for (let i = 0; i < seeds.length; i++) {
-        for (let j = 0; j < seeds.length; j++) {
-          if (i === j) continue;
-          const a = getStem(seeds[i], 2, 4);
-          const b = seeds[j].slice(-Math.min(4, Math.max(3, Math.ceil(seeds[j].length / 2))));
-          results.push({ name: capitalize(a + b), style: 'brandable' });
+    matched.sort((a, b) => b.hits - a.hits);
+
+    if (matched.length === 0) {
+      return {
+        matchedNiche: null,
+        nouns: GENERAL_VOCAB.nouns,
+        adjs: GENERAL_VOCAB.adjs,
+        suffixes: GENERAL_VOCAB.suffixes,
+        tagline: GENERAL_VOCAB.tagline
+      };
+    }
+
+    const primary = matched[0].niche;
+    return {
+      matchedNiche: primary.id,
+      nouns: [...primary.nouns],
+      adjs: [...primary.adjs],
+      suffixes: [...primary.suffixes],
+      tagline: primary.tagline
+    };
+  }
+
+  /**
+   * Phonetic & Brand-Quality Scorer (0-100).
+   * Rejects ugly consonant piles, gibberish seams, and overly long strings.
+   */
+  function scoreBrandName(name, seeds, context) {
+    const compact = name.toLowerCase().replace(/\s+/g, '');
+    if (compact.length < 4 || compact.length > 20) return 0;
+    if (!/[aeiouy]/.test(compact)) return 0;
+
+    let score = 68;
+
+    // Penalize harsh consonant runs (e.g. "cofnr", "ftrz")
+    if (/[bcdfghjklmnpqrstvwxz]{4,}/.test(compact)) score -= 40;
+    else if (/[bcdfghjklmnpqrstvwxz]{3}/.test(compact) && !/(str|spr|thr|chr|ght|tch|ndr|ntr|rst|lth|nch|rth|ckl|mpl|ntr|fty|bly|ply)/.test(compact)) {
+      score -= 16;
+    }
+
+    // Penalize awkward vowel pileups
+    if (/[aeiou]{3,}/.test(compact) && !/(eau|iou)/.test(compact)) score -= 22;
+    if (/(aa|ii|uu|yy)/.test(compact)) score -= 25;
+
+    // Sweet-spot length bonus (5–12 chars reads like a real startup/brand)
+    if (compact.length >= 5 && compact.length <= 10) score += 14;
+    else if (compact.length <= 13) score += 8;
+    else if (compact.length > 16) score -= 10;
+
+    // Relevance bonus: contains a user keyword or a matched niche word
+    const hasSeed = seeds.some(s => compact.includes(s) || (s.length >= 4 && compact.includes(s.slice(0, 4))));
+    if (hasSeed) score += 12;
+
+    const hasNicheWord =
+      context.matchedNiche &&
+      (context.nouns.some(n => compact.includes(n)) || context.adjs.some(a => compact.includes(a)));
+    if (hasNicheWord) score += 8;
+
+    // Bonus for clean word boundary (CamelCase or two-word)
+    if (name.includes(' ') || /[a-z][A-Z]/.test(name)) score += 4;
+
+    return Math.max(0, Math.min(100, score));
+  }
+
+  /**
+   * True overlap portmanteau blend between two words.
+   * Example: ("brew", "wave") -> "Brewave", ("roast", "story") -> "Roastory"
+   */
+  function smartBlend(a, b) {
+    if (!a || !b || a === b) return null;
+    // Check 2-letter or 1-letter overlap at seam
+    for (let overlap = 3; overlap >= 1; overlap--) {
+      if (a.length > overlap + 1 && b.length > overlap + 1) {
+        if (a.slice(-overlap) === b.slice(0, overlap)) {
+          return a + b.slice(overlap);
         }
       }
     }
-    if (randomness !== 'low') {
-      const consonants = 'bcdfghjklmnprstvwxz';
-      const vowels = 'aeiou';
-      for (let i = 0; i < (randomness === 'high' ? 10 : 4); i++) {
-        const c1 = consonants[Math.floor(Math.random() * consonants.length)];
-        const v1 = vowels[Math.floor(Math.random() * vowels.length)];
-        const c2 = consonants[Math.floor(Math.random() * consonants.length)];
-        const suf = pickRandom(BRANDABLE_SUFFIXES);
-        results.push({ name: capitalize(c1 + v1 + c2 + suf), style: 'brandable' });
-      }
-    }
-    return results;
+    return null;
   }
 
-  function makeCompound(seeds, randomness) {
-    const results = [];
-    const prefs = shuffle(COMPOUND_MODIFIERS.prefixes);
-    const sufs = shuffle(COMPOUND_MODIFIERS.suffixes);
-
-    for (const word of seeds) {
-      const cap = capitalize(word);
-      for (const suf of sufs.slice(0, 6)) {
-        if (suf !== word) results.push({ name: cap + capitalize(suf), style: 'compound' });
-      }
-      for (const pre of prefs.slice(0, 5)) {
-        if (pre !== word) results.push({ name: capitalize(pre) + cap, style: 'compound' });
-      }
+  /**
+   * Join a short root word (3-6 chars) with a clean brandable suffix without ugly seams.
+   */
+  function smoothSuffixJoin(word, sufObj) {
+    let base = word.toLowerCase();
+    // Never glue brandable suffixes onto long/compound words like "streetwear" or "marketing"
+    if (base.length < 3 || base.length > 6) return null;
+    if (/e$/.test(base) && /^[aeiouy]/.test(sufObj.suf) && base.length >= 4) {
+      base = base.slice(0, -1);
     }
-    if (seeds.length >= 2) {
-      for (let i = 0; i < seeds.length; i++) {
-        for (let j = 0; j < seeds.length; j++) {
-          if (i !== j) {
-            results.push({
-              name: capitalize(seeds[i]) + capitalize(seeds[j]),
-              style: 'compound'
-            });
+    if (/y$/.test(base) && /^[iy]/.test(sufObj.suf) && base.length >= 4) {
+      base = base.slice(0, -1);
+    }
+    const endsVowel = /[aeiou]$/.test(base);
+    if (sufObj.needsConsonantEnd && endsVowel) return null;
+    if (base.endsWith(sufObj.suf)) return null;
+    const joined = base + sufObj.suf;
+    if (joined.length < 5 || joined.length > 10) return null;
+    return capitalize(joined);
+  }
+
+  // Generic format words that shouldn't outweigh actual niche words (e.g. "fitness app" -> fitness, not tech)
+  const GENERIC_CATEGORY_WORDS = new Set(['app', 'tool', 'software', 'platform', 'website', 'site', 'online', 'digital', 'brand', 'company']);
+
+  function buildCandidates(seeds, context, style, randomness) {
+    const candidates = [];
+    const usableSeeds = seeds.filter(s => !GENERIC_CATEGORY_WORDS.has(s) && s.length <= 7);
+    const primarySeeds = usableSeeds.length > 0 ? usableSeeds.slice(0, 3) : seeds.slice(0, 2);
+    const nicheNouns = shuffle(context.nouns);
+    const nicheAdjs = shuffle(context.adjs);
+    const nicheSufs = shuffle(context.suffixes);
+
+    const add = (name, candStyle, tagline, rootKey) => {
+      if (!name || name.length < 4) return;
+      candidates.push({
+        name,
+        style: candStyle,
+        tagline: tagline || context.tagline,
+        rootKey: rootKey || name.toLowerCase().slice(0, 4)
+      });
+    };
+
+    // 1. COMPOUND WORDS (Curated niche-native combinations like VelvetRoast, RawThread, SignalCraft, StrideClub)
+    if (style === 'auto' || style === 'compound') {
+      if (context.matchedNiche) {
+        // High-taste Adjective + Niche Noun (VelvetRoast, UrbanLoom, DailyCrema, IronStride)
+        for (let i = 0; i < Math.min(12, nicheAdjs.length); i++) {
+          const adj = nicheAdjs[i];
+          const noun = nicheNouns[i % nicheNouns.length];
+          if (adj && noun && adj !== noun && adj.length + noun.length <= 13) {
+            add(capitalize(adj) + capitalize(noun), 'compound', context.tagline, noun);
+          }
+        }
+        // High-taste Niche Noun + Niche Suffix (RoastFolk, ThreadClub, PulseLab, StrideHaus)
+        for (let i = 0; i < Math.min(12, nicheNouns.length); i++) {
+          const noun = nicheNouns[i];
+          const suf = nicheSufs[i % nicheSufs.length];
+          if (noun && suf && noun !== suf && noun.length + suf.length <= 13) {
+            add(capitalize(noun) + capitalize(suf), 'compound', context.tagline, noun);
+          }
+        }
+      }
+      // Include a few direct keyword compounds when keyword is concise & non-generic
+      for (const kw of usableSeeds.slice(0, 2)) {
+        const capKw = capitalize(kw);
+        for (const suf of nicheSufs.slice(0, 3)) {
+          if (suf !== kw && kw.length + suf.length <= 13) {
+            add(capKw + capitalize(suf), 'compound', `${capKw} ${suf} brand`, kw);
+          }
+        }
+        for (const adj of nicheAdjs.slice(0, 2)) {
+          if (adj !== kw && adj.length + kw.length <= 13) {
+            add(capitalize(adj) + capKw, 'compound', `${capitalize(adj)} ${kw} brand`, kw);
           }
         }
       }
     }
-    if (randomness === 'high') {
-      for (let i = 0; i < 6; i++) {
-        results.push({
-          name: capitalize(pickRandom(prefs)) + capitalize(pickRandom(sufs)),
-          style: 'compound'
-        });
-      }
-    }
-    return results;
-  }
 
-  function makeAlternateSpelling(seeds) {
-    const results = [];
-    const rules = [
-      w => w.replace(/i/g, 'y'),
-      w => w.replace(/c(?=[aou])/g, 'k'),
-      w => w.replace(/ph/g, 'f'),
-      w => w.replace(/er$/, 'r'),
-      w => w.replace(/ee/g, 'i'),
-      w => w.replace(/oo/g, 'u'),
-      w => w.replace(/s$/, 'z'),
-      w => w.replace(/x/g, 'ks'),
-      w => (w.length > 4 ? w.replace(/[aeiou]([^aeiou]+)$/, '$1') : w + 'r'),
-      w => w.replace(/ck/g, 'k'),
-      w => w + 'r',
-      w => w + 'ly'
-    ];
-    for (const word of seeds) {
-      for (const rule of rules) {
-        const transformed = rule(word);
-        if (transformed !== word && transformed.length >= 3) {
-          results.push({ name: capitalize(transformed), style: 'alternate' });
+    // 2. BRANDABLE (only short 3-6 char niche nouns & clean overlap blends like Roastory, Brewly, Loomia)
+    if (style === 'auto' || style === 'brandable') {
+      const shortBases = [...usableSeeds.filter(w => w.length <= 6), ...nicheNouns.filter(w => w.length <= 6).slice(0, 8)];
+      for (const word of shortBases) {
+        for (const sufObj of shuffle(CLEAN_SUFFIXES).slice(0, 3)) {
+          const made = smoothSuffixJoin(word, sufObj);
+          if (made) add(made, 'brandable', sufObj.tag, word);
         }
       }
-      const stem = getStem(word, 3, 5);
-      results.push({ name: capitalize(stem + 'r'), style: 'alternate' });
-      results.push({ name: capitalize(stem + 'ly'), style: 'alternate' });
-      results.push({ name: capitalize(stem + 'fy'), style: 'alternate' });
-      results.push({ name: capitalize(stem + 'zr'), style: 'alternate' });
-    }
-    return results;
-  }
-
-  function makeNonEnglish(seeds, randomness) {
-    const results = [];
-    const roots = shuffle(NON_ENGLISH_ROOTS);
-    for (const r of roots.slice(0, randomness === 'high' ? 12 : 8)) {
-      results.push({ name: capitalize(r.word), style: 'non-english' });
-      if (seeds[0]) {
-        const stem = getStem(seeds[0], 3, 4);
-        results.push({ name: capitalize(r.word + stem), style: 'non-english' });
-        results.push({ name: capitalize(stem + r.word), style: 'non-english' });
+      const blendPoolA = [...nicheNouns.slice(0, 10), ...nicheAdjs.slice(0, 8)];
+      const blendPoolB = [...nicheNouns.slice(0, 10), ...nicheSufs.slice(0, 8)];
+      for (const a of blendPoolA) {
+        for (const b of blendPoolB) {
+          const blended = smartBlend(a, b);
+          if (blended && blended.length >= 5 && blended.length <= 11) {
+            add(capitalize(blended), 'brandable', `Blend of ${a} + ${b}`, a);
+          }
+        }
       }
     }
-    return results;
-  }
 
-  function makeRealWords(seeds, randomness) {
-    const results = [];
-    const pool = shuffle(EVOCATIVE_WORDS);
-    for (const w of pool.slice(0, randomness === 'high' ? 14 : 9)) {
-      results.push({ name: capitalize(w), style: 'real-words' });
-    }
-    for (const s of seeds) {
-      results.push({ name: capitalize(s), style: 'real-words' });
-    }
-    return results;
-  }
-
-  function makeShortPhrases(seeds) {
-    const results = [];
-    const adjs = shuffle(COMPOUND_MODIFIERS.prefixes);
-    const nouns = shuffle(COMPOUND_MODIFIERS.suffixes);
-    for (const s of seeds) {
-      for (const adj of adjs.slice(0, 4)) {
-        if (adj !== s) results.push({ name: titleCase(`${adj} ${s}`), style: 'short-phrase' });
+    // 3. SHORT PHRASES (2-word editorial brands like Slow Pour, Raw Cut, Loud Signal, Peak Form)
+    if (style === 'auto' || style === 'short-phrase') {
+      for (let i = 0; i < Math.min(8, nicheAdjs.length); i++) {
+        const adj = nicheAdjs[(i + 2) % nicheAdjs.length];
+        const noun = nicheNouns[(i + 1) % nicheNouns.length];
+        if (adj && noun && adj !== noun) {
+          add(titleCase(`${adj} ${noun}`), 'short-phrase', context.tagline, noun);
+        }
       }
-      for (const n of nouns.slice(0, 4)) {
-        if (n !== s) results.push({ name: titleCase(`${s} ${n}`), style: 'short-phrase' });
+      for (const kw of usableSeeds.slice(0, 2)) {
+        const suf = nicheSufs[0];
+        if (suf && suf !== kw) add(titleCase(`${kw} ${suf}`), 'short-phrase', context.tagline, kw);
       }
     }
-    return results;
+
+    // 4. ALTERNATE SPELLING (crisp tweaks on short niche nouns only)
+    if (style === 'auto' || style === 'alternate') {
+      const altBases = [...usableSeeds.filter(w => w.length >= 4 && w.length <= 7), ...nicheNouns.filter(w => w.length >= 4 && w.length <= 7).slice(0, 5)];
+      for (const w of altBases) {
+        const variants = [
+          w.replace(/er$/, 'r'),
+          w.replace(/or$/, 'r'),
+          w.replace(/c(?=[aou])/, 'k'),
+          w.replace(/ck/, 'k'),
+          w.replace(/i(?=[a-z]{2})/, 'y')
+        ];
+        for (const v of variants) {
+          if (v !== w && v.length >= 4 && v.length <= 8) {
+            add(capitalize(v), 'alternate', 'Modern alternate spelling', w);
+          }
+        }
+      }
+    }
+
+    // 5. REAL WORDS (niche-curated evocative single words)
+    if (style === 'auto' || style === 'real-words') {
+      for (const noun of nicheNouns.slice(0, 8)) {
+        add(capitalize(noun), 'real-words', 'Minimal single-word brand', noun);
+      }
+    }
+
+    // 6. NON-ENGLISH / LATIN-INSPIRED (only when explicitly selected or high randomness)
+    if (style === 'non-english' || (style === 'auto' && randomness === 'high')) {
+      const roots = ['kasa', 'luma', 'vera', 'sora', 'velo', 'nexo', 'solis', 'alba', 'puro', 'mira', 'terra', 'viva'];
+      for (const r of shuffle(roots).slice(0, 6)) {
+        add(capitalize(r), 'non-english', 'Short international brandable', r);
+      }
+    }
+
+    return candidates;
   }
 
   function matchesLength(name, lengthPref) {
     const len = name.replace(/\s+/g, '').length;
-    if (lengthPref === 'short') return len >= 3 && len <= 7;
+    if (lengthPref === 'short') return len >= 4 && len <= 7;
     if (lengthPref === 'medium') return len >= 6 && len <= 11;
-    if (lengthPref === 'long') return len >= 10 && len <= 22;
-    return len >= 3 && len <= 22;
+    if (lengthPref === 'long') return len >= 10 && len <= 20;
+    return len >= 4 && len <= 20;
   }
 
   function hashString(str) {
@@ -369,6 +499,8 @@
       id: `${handle}-${h.toString(36).slice(0, 5)}`,
       name: item.name,
       style: item.style,
+      tagline: item.tagline || '',
+      score: item.score || 80,
       instagramHandle: handle,
       alternativeHandles: generateAlternativeHandles(item.name, keywords),
       domain: `${handle.replace(/[._]/g, '')}.com`,
@@ -392,57 +524,64 @@
     excludeNames = []
   } = {}) {
     const kwWords = cleanWords(keywords);
-    const descWords = cleanWords(description).slice(0, 4);
+    const descWords = cleanWords(description).slice(0, 5);
     const seeds = [...new Set([...kwWords, ...descWords])];
-    if (seeds.length === 0) seeds.push('nova', 'spark', 'craft');
+    if (seeds.length === 0) seeds.push('craft', 'studio');
 
-    let pool = [];
-    if (style === 'brandable') pool = makeBrandable(seeds, randomness);
-    else if (style === 'compound') pool = makeCompound(seeds, randomness);
-    else if (style === 'alternate') pool = makeAlternateSpelling(seeds);
-    else if (style === 'non-english') pool = makeNonEnglish(seeds, randomness);
-    else if (style === 'real-words') pool = makeRealWords(seeds, randomness);
-    else if (style === 'short-phrase') pool = makeShortPhrases(seeds);
-    else {
-      pool = [
-        ...makeBrandable(seeds, randomness),
-        ...makeCompound(seeds, randomness),
-        ...makeAlternateSpelling(seeds),
-        ...makeNonEnglish(seeds, randomness),
-        ...makeRealWords(seeds, randomness),
-        ...makeShortPhrases(seeds)
-      ];
-    }
+    const context = detectContext(seeds);
+    const rawPool = buildCandidates(seeds, context, style, randomness);
 
     const excluded = new Set(excludeNames.map(n => toInstagramHandle(n)));
     const seen = new Set();
-    const filtered = [];
+    const scored = [];
 
-    for (const item of shuffle(pool)) {
+    for (const item of rawPool) {
       const handle = toInstagramHandle(item.name);
-      if (!handle || handle.length < 3 || seen.has(handle) || excluded.has(handle)) continue;
+      if (!handle || handle.length < 4 || seen.has(handle) || excluded.has(handle)) continue;
       if (!matchesLength(item.name, length)) continue;
+      const score = scoreBrandName(item.name, seeds, context);
+      if (score < 62) continue; // Reject low-quality / unpronounceable names
       seen.add(handle);
-      filtered.push(attachVisualCard(item, kwWords));
-      if (filtered.length >= count) break;
+      // Slight jitter scaled by randomness so "Generate More" stays fresh while keeping quality high
+      const jitter = randomness === 'high' ? Math.random() * 14 : randomness === 'medium' ? Math.random() * 8 : Math.random() * 3;
+      scored.push({ ...item, score, rank: score + jitter });
     }
 
-    if (filtered.length < count) {
-      for (const item of shuffle(pool)) {
-        const handle = toInstagramHandle(item.name);
-        if (!handle || handle.length < 3 || seen.has(handle) || excluded.has(handle)) continue;
-        seen.add(handle);
-        filtered.push(attachVisualCard(item, kwWords));
-        if (filtered.length >= count) break;
+    scored.sort((a, b) => b.rank - a.rank);
+
+    // Ensure both style diversity AND root diversity (max 2 names sharing the same root word)
+    const picked = [];
+    const styleCounts = {};
+    const rootCounts = {};
+    for (const item of scored) {
+      const sc = styleCounts[item.style] || 0;
+      const rc = rootCounts[item.rootKey] || 0;
+      if (style === 'auto' && sc >= Math.ceil(count / 2.5)) continue;
+      if (rc >= 2) continue;
+      styleCounts[item.style] = sc + 1;
+      rootCounts[item.rootKey] = rc + 1;
+      picked.push(attachVisualCard(item, kwWords));
+      if (picked.length >= count) break;
+    }
+
+    if (picked.length < count) {
+      const pickedHandles = new Set(picked.map(p => p.instagramHandle));
+      for (const item of scored) {
+        const h = toInstagramHandle(item.name);
+        if (pickedHandles.has(h)) continue;
+        pickedHandles.add(h);
+        picked.push(attachVisualCard(item, kwWords));
+        if (picked.length >= count) break;
       }
     }
 
-    return filtered;
+    return picked;
   }
 
   return {
     generateNames,
     generateAlternativeHandles,
-    toInstagramHandle
+    toInstagramHandle,
+    attachVisualCard
   };
 });

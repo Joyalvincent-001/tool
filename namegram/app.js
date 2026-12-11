@@ -196,6 +196,84 @@
   const modalClose = document.getElementById('modal-close');
   const modalBody = document.getElementById('modal-body');
 
+  const geminiKeyInput = document.getElementById('gemini-key-input');
+  const saveGeminiKeyBtn = document.getElementById('save-gemini-key-btn');
+  const geminiKeyStatus = document.getElementById('gemini-key-status');
+
+  function getGeminiKey() {
+    return (localStorage.getItem('namegram_gemini_key') || '').trim();
+  }
+
+  function updateGeminiStatus() {
+    const key = getGeminiKey();
+    if (geminiKeyInput) geminiKeyInput.value = key;
+    if (geminiKeyStatus) {
+      geminiKeyStatus.textContent = key
+        ? 'Gemini AI Boost active ✓'
+        : 'Using built-in semantic engine';
+      geminiKeyStatus.style.color = key ? '#059669' : '#64748b';
+    }
+  }
+  updateGeminiStatus();
+
+  if (saveGeminiKeyBtn) {
+    saveGeminiKeyBtn.addEventListener('click', () => {
+      const val = (geminiKeyInput?.value || '').trim();
+      if (val) localStorage.setItem('namegram_gemini_key', val);
+      else localStorage.removeItem('namegram_gemini_key');
+      updateGeminiStatus();
+    });
+  }
+
+  async function generateWithGemini(payload, apiKey) {
+    const prompt = `You are a world-class brand naming strategist (like Namelix / Lexicon Branding).
+Generate ${payload.count || 18} sharp, memorable, pronounceable business names for:
+- Keywords: ${payload.keywords}
+- Brand description: ${payload.description || 'Not provided'}
+- Preferred style: ${payload.style}
+- Creativity/Randomness: ${payload.randomness}
+- Length preference: ${payload.length}
+${payload.excludeNames?.length ? `- Do NOT repeat any of these names: ${payload.excludeNames.join(', ')}` : ''}
+
+Rules:
+- Every name must be real-brand quality (like Stripe, Brex, Oatly, Notion, Glossier, Gymshark, Blue Bottle).
+- NO gibberish, NO ugly consonant clusters, NO generic spam.
+- Return ONLY a valid JSON array of objects: [{"name":"...","style":"compound|brandable|short-phrase|alternate|real-words","tagline":"short 3-6 word brand rationale"}]`;
+
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      }
+    );
+    if (!res.ok) throw new Error(`Gemini API ${res.status}`);
+    const data = await res.json();
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+    const parsed = JSON.parse(rawText);
+    if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('Empty AI response');
+
+    const kwList = payload.keywords.split(/[\s,]+/).filter(Boolean);
+    return parsed
+      .filter(x => x && typeof x.name === 'string' && x.name.trim().length >= 3)
+      .slice(0, payload.count || 18)
+      .map(x =>
+        window.NameGramEngine.attachVisualCard(
+          {
+            name: x.name.trim(),
+            style: x.style || 'brandable',
+            tagline: x.tagline || 'AI-crafted brand name',
+            score: 95
+          },
+          kwList
+        )
+      );
+  }
+
   function persistSaved() {
     localStorage.setItem('namegram_saved', JSON.stringify([...state.savedIds]));
     savedCountEl.textContent = String(state.savedIds.size);
@@ -309,6 +387,7 @@
                 <span class="handle-text">@${escapeHtml(item.instagramHandle)}</span>
                 <span class="verdict-badge ${verdict.cls}">${escapeHtml(verdict.text)}</span>
               </div>
+              ${item.tagline ? `<div class="card-tagline" title="${escapeHtml(item.tagline)}">${escapeHtml(item.tagline)}</div>` : ''}
               <div class="platform-grid">${pillsHtml}</div>
               <div class="card-actions">
                 <button class="btn-card" data-action="inspect" type="button">Full Report</button>
@@ -380,9 +459,18 @@
     generateBtn.textContent = 'Generating...';
 
     try {
+      const geminiKey = getGeminiKey();
       const useBackend = await detectBackend();
       let newItems = [];
-      if (useBackend) {
+      if (geminiKey) {
+        try {
+          generateBtn.textContent = 'AI Naming...';
+          newItems = await generateWithGemini(payload, geminiKey);
+        } catch (aiErr) {
+          console.warn('Gemini fallback to built-in engine:', aiErr);
+          newItems = window.NameGramEngine.generateNames(payload);
+        }
+      } else if (useBackend) {
         const res = await fetch('/api/generate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

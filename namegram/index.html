@@ -102,6 +102,20 @@
               />
             </div>
           </div>
+
+          <details class="ai-boost-bar">
+            <summary>✨ Optional: Enable Gemini AI Boost (for custom LLM brand naming)</summary>
+            <div class="ai-boost-row">
+              <input
+                id="gemini-key-input"
+                type="password"
+                placeholder="Paste your Gemini API key (stored locally in your browser only)..."
+                autocomplete="off"
+              />
+              <button id="save-gemini-key-btn" class="btn-secondary" type="button">Save Key</button>
+              <span id="gemini-key-status" class="ai-key-status">Using built-in semantic engine</span>
+            </div>
+          </details>
         </form>
 
         <div id="checker-panel" class="search-card hidden">
