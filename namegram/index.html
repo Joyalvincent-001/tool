@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NameGram — Business Name Generator Checked Across the Internet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Outfit:wght@500;700;800&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <a href="../" class="nav-tab" style="padding:6px 10px;border:1px solid var(--border);text-decoration:none;">← All Tools</a>
+        <a href="./" class="logo">
+          <span class="logo-mark">N</span>
+          <span class="logo-text">NameGram</span>
+          <span class="logo-pill">Internet-Verified</span>
+        </a>
+      </div>
+      <nav class="topbar-actions">
+        <button id="tab-generator" class="nav-tab active" type="button">Name Generator</button>
+        <button id="tab-checker" class="nav-tab" type="button">Check Any Name</button>
+        <button id="open-saved-btn" class="saved-btn" type="button">
+          <span>♥ Saved</span>
+          <span id="saved-count" class="badge-count">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="hero-section" class="hero">
+      <div class="container hero-inner">
+        <div class="hero-eyebrow">Unlike Namelix, every name is checked across domains &amp; socials</div>
+        <h1>Generate brandable business names that are <span>actually available</span></h1>
+        <p class="hero-sub">
+          Enter your keywords to create logo-ready brand names — automatically checked across
+          <strong>.com, .io, .co, Instagram, YouTube, TikTok, X, GitHub &amp; Reddit</strong>, with instant
+          alternatives when a name is taken.
+        </p>
+
+        <form id="generate-form" class="search-card">
+          <div class="search-row">
+            <input
+              id="keywords-input"
+              type="text"
+              placeholder="Enter keywords (e.g. coffee, cloud, streetwear, fitness)..."
+              autocomplete="off"
+              required
+            />
+            <button id="generate-btn" type="submit" class="btn-primary">
+              Generate &amp; Check
+            </button>
+          </div>
+
+          <div class="options-grid">
+            <div class="opt-group">
+              <label for="style-select">Name Style</label>
+              <select id="style-select">
+                <option value="auto">Auto (All Styles)</option>
+                <option value="brandable">Brandable (Google, Rolex)</option>
+                <option value="compound">Compound Words (FedEx, Mailchimp)</option>
+                <option value="alternate">Alternate Spelling (Lyft, Fiverr)</option>
+                <option value="non-english">Non-English Roots (Zara, Sora)</option>
+                <option value="real-words">Real Words (Apple, Stripe)</option>
+                <option value="short-phrase">Short Phrases (Red Bull)</option>
+              </select>
+            </div>
+
+            <div class="opt-group">
+              <label for="randomness-select">Randomness</label>
+              <select id="randomness-select">
+                <option value="low">Low (Direct keywords)</option>
+                <option value="medium" selected>Medium (Balanced)</option>
+                <option value="high">High (More creative)</option>
+              </select>
+            </div>
+
+            <div class="opt-group">
+              <label for="length-select">Name Length</label>
+              <select id="length-select">
+                <option value="any">Any length</option>
+                <option value="short">Short (3–7 chars)</option>
+                <option value="medium">Medium (6–11 chars)</option>
+                <option value="long">Long (10+ chars)</option>
+              </select>
+            </div>
+
+            <div class="opt-group">
+              <label for="desc-input">Brand Info (Optional)</label>
+              <input
+                id="desc-input"
+                type="text"
+                placeholder="1-sentence description..."
+                autocomplete="off"
+              />
+            </div>
+          </div>
+        </form>
+
+        <div id="checker-panel" class="search-card hidden">
+          <form id="single-check-form" class="search-row">
+            <input
+              id="single-handle-input"
+              type="text"
+              placeholder="Type any business name or @handle to check across the internet..."
+              autocomplete="off"
+              required
+            />
+            <button id="single-check-btn" type="submit" class="btn-primary">
+              Check Internet
+            </button>
+          </form>
+          <div id="single-check-output" class="single-output hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="results-section" class="results-section hidden">
+      <div class="container">
+        <div class="results-toolbar">
+          <div class="filter-pills" id="filter-pills">
+            <button class="filter-pill active" data-filter="all" type="button">
+              All <span class="pill-count" id="count-all">0</span>
+            </button>
+            <button class="filter-pill" data-filter="available" type="button">
+              <span class="dot dot-green"></span> All Clear <span class="pill-count" id="count-available">0</span>
+            </button>
+            <button class="filter-pill" data-filter="ig-free" type="button">
+              <span class="dot dot-green"></span> Instagram Free <span class="pill-count" id="count-ig">0</span>
+            </button>
+            <button class="filter-pill" data-filter="com-free" type="button">
+              <span class="dot dot-green"></span> .com Free <span class="pill-count" id="count-com">0</span>
+            </button>
+            <button class="filter-pill" data-filter="taken" type="button">
+              <span class="dot dot-red"></span> Taken <span class="pill-count" id="count-taken">0</span>
+            </button>
+            <button class="filter-pill" data-filter="saved" type="button">
+              ♥ Saved <span class="pill-count" id="count-saved">0</span>
+            </button>
+          </div>
+
+          <div class="toolbar-right">
+            <label class="toggle-label">
+              <input type="checkbox" id="hide-taken-toggle" />
+              <span>Hide taken names</span>
+            </label>
+            <button id="load-more-btn" class="btn-secondary" type="button">
+              + Generate More
+            </button>
+          </div>
+        </div>
+
+        <div id="scan-progress" class="scan-progress hidden">
+          <div class="spinner"></div>
+          <span id="scan-progress-text">Checking domains &amp; social platforms across the internet...</span>
+        </div>
+
+        <div id="cards-grid" class="cards-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button id="modal-close" class="modal-close" type="button" aria-label="Close">×</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>NameGram — Namelix-style brand generator with live internet-wide availability verification</span>
+      <span class="footer-note">
+        Checks .com, .io, .co (RDAP/DoH), GitHub, Reddit, and (when run locally via Node) Instagram &amp; YouTube. Gray badges link directly to each profile for 1-click verification.
+      </span>
+    </div>
+  </footer>
+
+  <script src="./engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

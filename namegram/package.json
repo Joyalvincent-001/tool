@@ -1,0 +1,12 @@
+{
+  "name": "namegram",
+  "version": "1.0.0",
+  "description": "Namelix-style AI business name generator with live Instagram username availability checking and smart alternatives",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
