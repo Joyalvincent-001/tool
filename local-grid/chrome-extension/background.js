@@ -9,6 +9,7 @@
 import { generateGeoGrid, orderPinsCenterOut } from './core/geoGrid.js';
 import { findRankInResults } from './core/matcher.js';
 import { computeScanMetrics } from './core/metrics.js';
+import { scanPinViaSerper, scanPinViaSerpApi } from './core/apiScanner.js';
 import {
   detectCurrentMapsPlace,
   scrapeMapsResultsAtPin,
@@ -17,7 +18,10 @@ import {
 const STORAGE_KEYS = {
   ACTIVE_SCAN: 'lf_active_scan',
   HISTORY: 'lf_scan_history',
+  API_SETTINGS: 'lf_api_settings',
 };
+
+const API_CONCURRENCY = 5;
 
 const MAX_HISTORY_ITEMS = 50;
 
@@ -40,6 +44,7 @@ async function loadStateFromStorage() {
   const data = await chrome.storage.local.get([
     STORAGE_KEYS.ACTIVE_SCAN,
     STORAGE_KEYS.HISTORY,
+    STORAGE_KEYS.API_SETTINGS,
   ]);
   if (!activeScan && data[STORAGE_KEYS.ACTIVE_SCAN]) {
     activeScan = data[STORAGE_KEYS.ACTIVE_SCAN];
@@ -57,6 +62,11 @@ async function loadStateFromStorage() {
   return {
     activeScan,
     history: data[STORAGE_KEYS.HISTORY] || [],
+    apiSettings: data[STORAGE_KEYS.API_SETTINGS] || {
+      scanMode: 'browser',
+      serperApiKey: '',
+      serpApiKey: '',
+    },
   };
 }
 
@@ -177,14 +187,106 @@ async function scanSinglePin(pin, scan) {
   return payload;
 }
 
+async function runApiScanLoop(pendingPins) {
+  const settingsData = await chrome.storage.local.get(STORAGE_KEYS.API_SETTINGS);
+  const apiSettings = settingsData[STORAGE_KEYS.API_SETTINGS] || {};
+  const mode = activeScan.scanMode;
+  const apiKey = mode === 'serper' ? apiSettings.serperApiKey : apiSettings.serpApiKey;
+
+  if (!apiKey || !apiKey.trim()) {
+    activeScan.status = 'paused';
+    activeScan.statusMessage = `Missing API key for ${mode === 'serper' ? 'Serper.dev' : 'SerpApi'}. Enter your key and resume.`;
+    return;
+  }
+
+  const providerLabel = mode === 'serper' ? 'Serper.dev' : 'SerpApi';
+  const scannerFn = mode === 'serper' ? scanPinViaSerper : scanPinViaSerpApi;
+
+  for (let i = 0; i < pendingPins.length; i += API_CONCURRENCY) {
+    if (controlSignal === 'stop') {
+      activeScan.status = 'stopped';
+      activeScan.statusMessage = 'Scan stopped by user.';
+      break;
+    }
+    if (controlSignal === 'pause') {
+      activeScan.status = 'paused';
+      activeScan.statusMessage = 'Scan paused. Click Resume to continue.';
+      break;
+    }
+
+    const batch = pendingPins.slice(i, i + API_CONCURRENCY);
+    for (const p of batch) {
+      const ref = activeScan.pins.find((x) => x.id === p.id);
+      if (ref && ref.enabled) {
+        ref.status = 'scanning';
+        ref.error = null;
+      }
+    }
+    activeScan.statusMessage = `Scanning ${batch.length} pins in parallel via ${providerLabel}...`;
+    await saveActiveScan();
+    broadcastState();
+
+    let authFailureMsg = null;
+
+    await Promise.all(
+      batch.map(async (p) => {
+        const pinRef = activeScan.pins.find((x) => x.id === p.id);
+        if (!pinRef || !pinRef.enabled) return;
+
+        try {
+          const scraped = await scannerFn({
+            apiKey,
+            keyword: activeScan.keyword,
+            lat: pinRef.lat,
+            lng: pinRef.lng,
+            zoom: activeScan.meta.mapsZoom,
+          });
+          pinRef.results = scraped.results || [];
+          pinRef.rank = findRankInResults(activeScan.target, pinRef.results);
+          pinRef.status = 'done';
+          pinRef.scannedAt = new Date().toISOString();
+        } catch (err) {
+          const msg = err?.message || 'API error while scanning pin.';
+          if (/auth error|invalid api key|credits/i.test(msg)) {
+            authFailureMsg = msg;
+            pinRef.status = 'pending';
+          } else {
+            pinRef.status = 'error';
+            pinRef.error = msg;
+          }
+        }
+      })
+    );
+
+    activeScan.metrics = computeScanMetrics(activeScan.pins);
+    activeScan.updatedAt = new Date().toISOString();
+
+    if (authFailureMsg) {
+      activeScan.status = 'paused';
+      activeScan.statusMessage = authFailureMsg;
+      await saveActiveScan();
+      broadcastState();
+      return;
+    }
+
+    await saveActiveScan();
+    broadcastState();
+  }
+}
+
 async function runScanLoop() {
   if (isLoopRunning || !activeScan) return;
   isLoopRunning = true;
   controlSignal = 'none';
 
   try {
+    const isApiMode =
+      activeScan.scanMode === 'serper' || activeScan.scanMode === 'serpapi';
+
     activeScan.status = 'running';
-    activeScan.statusMessage = 'Scanning geo-grid coordinates on Google Maps...';
+    activeScan.statusMessage = isApiMode
+      ? `Running Fast API scan (${activeScan.scanMode === 'serper' ? 'Serper.dev' : 'SerpApi'})...`
+      : 'Scanning geo-grid coordinates on Google Maps...';
     await saveActiveScan();
     broadcastState();
 
@@ -193,67 +295,71 @@ async function runScanLoop() {
       (p) => p.status === 'pending' || p.status === 'error'
     );
 
-    const baseDelayMs = Math.max(1200, Number(activeScan.delayMs) || 2800);
+    if (isApiMode) {
+      await runApiScanLoop(pendingPins);
+    } else {
+      const baseDelayMs = Math.max(1200, Number(activeScan.delayMs) || 2800);
 
-    for (let i = 0; i < pendingPins.length; i++) {
-      if (controlSignal === 'stop') {
-        activeScan.status = 'stopped';
-        activeScan.statusMessage = 'Scan stopped by user.';
-        break;
-      }
-      if (controlSignal === 'pause') {
-        activeScan.status = 'paused';
-        activeScan.statusMessage = 'Scan paused. Click Resume to continue.';
-        break;
-      }
-
-      const pinRef = activeScan.pins.find((p) => p.id === pendingPins[i].id);
-      if (!pinRef || !pinRef.enabled) continue;
-
-      pinRef.status = 'scanning';
-      pinRef.error = null;
-      activeScan.currentPinId = pinRef.id;
-      activeScan.statusMessage = `Scanning pin (${pinRef.row + 1}, ${pinRef.col + 1}) — ${pinRef.lat.toFixed(4)}, ${pinRef.lng.toFixed(4)}`;
-      await saveActiveScan();
-      broadcastState();
-
-      try {
-        const scraped = await scanSinglePin(pinRef, activeScan);
-
-        if (scraped.blocked) {
-          pinRef.status = 'pending';
-          activeScan.status = 'blocked';
-          activeScan.statusMessage = scraped.reason;
-          await saveActiveScan();
-          broadcastState();
-          // Keep scanner tab open so the user can inspect/resolve consent or verification
-          return;
+      for (let i = 0; i < pendingPins.length; i++) {
+        if (controlSignal === 'stop') {
+          activeScan.status = 'stopped';
+          activeScan.statusMessage = 'Scan stopped by user.';
+          break;
+        }
+        if (controlSignal === 'pause') {
+          activeScan.status = 'paused';
+          activeScan.statusMessage = 'Scan paused. Click Resume to continue.';
+          break;
         }
 
-        pinRef.results = scraped.results || [];
-        pinRef.rank = findRankInResults(activeScan.target, pinRef.results);
-        pinRef.status = 'done';
-        pinRef.scannedAt = new Date().toISOString();
-      } catch (err) {
-        pinRef.status = 'error';
-        pinRef.error = err?.message || 'Unknown error while scanning pin.';
-      }
+        const pinRef = activeScan.pins.find((p) => p.id === pendingPins[i].id);
+        if (!pinRef || !pinRef.enabled) continue;
 
-      // Recompute live Local Falcon metrics after every pin
-      activeScan.metrics = computeScanMetrics(activeScan.pins);
-      activeScan.updatedAt = new Date().toISOString();
-      await saveActiveScan();
-      broadcastState();
+        pinRef.status = 'scanning';
+        pinRef.error = null;
+        activeScan.currentPinId = pinRef.id;
+        activeScan.statusMessage = `Scanning pin (${pinRef.row + 1}, ${pinRef.col + 1}) — ${pinRef.lat.toFixed(4)}, ${pinRef.lng.toFixed(4)}`;
+        await saveActiveScan();
+        broadcastState();
 
-      // Polite randomized delay before next pin
-      const hasMore = i < pendingPins.length - 1;
-      if (hasMore && controlSignal === 'none') {
-        const jitter = baseDelayMs * (0.85 + Math.random() * 0.3);
-        const step = 250;
-        let waited = 0;
-        while (waited < jitter && controlSignal === 'none') {
-          await sleep(Math.min(step, jitter - waited));
-          waited += step;
+        try {
+          const scraped = await scanSinglePin(pinRef, activeScan);
+
+          if (scraped.blocked) {
+            pinRef.status = 'pending';
+            activeScan.status = 'blocked';
+            activeScan.statusMessage = scraped.reason;
+            await saveActiveScan();
+            broadcastState();
+            // Keep scanner tab open so the user can inspect/resolve consent or verification
+            return;
+          }
+
+          pinRef.results = scraped.results || [];
+          pinRef.rank = findRankInResults(activeScan.target, pinRef.results);
+          pinRef.status = 'done';
+          pinRef.scannedAt = new Date().toISOString();
+        } catch (err) {
+          pinRef.status = 'error';
+          pinRef.error = err?.message || 'Unknown error while scanning pin.';
+        }
+
+        // Recompute live Local Falcon metrics after every pin
+        activeScan.metrics = computeScanMetrics(activeScan.pins);
+        activeScan.updatedAt = new Date().toISOString();
+        await saveActiveScan();
+        broadcastState();
+
+        // Polite randomized delay before next pin
+        const hasMore = i < pendingPins.length - 1;
+        if (hasMore && controlSignal === 'none') {
+          const jitter = baseDelayMs * (0.85 + Math.random() * 0.3);
+          const step = 250;
+          let waited = 0;
+          while (waited < jitter && controlSignal === 'none') {
+            await sleep(Math.min(step, jitter - waited));
+            waited += step;
+          }
         }
       }
     }
@@ -299,6 +405,8 @@ async function handleStartScan(payload) {
     shape = 'square',
     delayMs = 2800,
     disabledPinIds = [],
+    scanMode = 'browser',
+    apiKey = '',
   } = payload;
 
   if (!businessName || !businessName.trim()) {
@@ -307,6 +415,25 @@ async function handleStartScan(payload) {
   if (!keyword || !keyword.trim()) {
     throw new Error('Search keyword is required.');
   }
+  if ((scanMode === 'serper' || scanMode === 'serpapi') && !apiKey.trim()) {
+    throw new Error(
+      `Please enter your ${scanMode === 'serper' ? 'Serper.dev' : 'SerpApi'} API key, or switch to Free Browser Tab mode.`
+    );
+  }
+
+  // Persist API settings locally (key is never stored inside scan snapshots/exports)
+  const prevSettings =
+    (await chrome.storage.local.get(STORAGE_KEYS.API_SETTINGS))[
+      STORAGE_KEYS.API_SETTINGS
+    ] || {};
+  const nextSettings = {
+    scanMode,
+    serperApiKey:
+      scanMode === 'serper' ? apiKey.trim() : prevSettings.serperApiKey || '',
+    serpApiKey:
+      scanMode === 'serpapi' ? apiKey.trim() : prevSettings.serpApiKey || '',
+  };
+  await chrome.storage.local.set({ [STORAGE_KEYS.API_SETTINGS]: nextSettings });
 
   const grid = generateGeoGrid({
     centerLat,
@@ -343,6 +470,7 @@ async function handleStartScan(payload) {
       ftid: ftid || null,
     },
     keyword: keyword.trim(),
+    scanMode,
     delayMs: Number(delayMs) || 2800,
     meta: grid.meta,
     pins: grid.pins,
@@ -484,6 +612,14 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
           );
           await chrome.storage.local.set({ [STORAGE_KEYS.HISTORY]: history });
           sendResponse({ ok: true, history });
+          break;
+        }
+
+        case 'SAVE_API_SETTINGS': {
+          await chrome.storage.local.set({
+            [STORAGE_KEYS.API_SETTINGS]: message.settings,
+          });
+          sendResponse({ ok: true });
           break;
         }
 

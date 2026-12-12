@@ -13,7 +13,9 @@
   "host_permissions": [
     "https://www.google.com/maps/*",
     "https://maps.google.com/*",
-    "https://nominatim.openstreetmap.org/*"
+    "https://nominatim.openstreetmap.org/*",
+    "https://google.serper.dev/*",
+    "https://serpapi.com/*"
   ],
   "background": {
     "service_worker": "background.js",

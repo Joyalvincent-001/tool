@@ -25,6 +25,12 @@ const els = {
   selectShape: $('selectShape'),
   inputRadius: $('inputRadius'),
   selectUnit: $('selectUnit'),
+  selectScanMode: $('selectScanMode'),
+  apiKeyGroup: $('apiKeyGroup'),
+  labelApiKey: $('labelApiKey'),
+  inputApiKey: $('inputApiKey'),
+  apiKeyHelp: $('apiKeyHelp'),
+  delayGroup: $('delayGroup'),
   selectDelay: $('selectDelay'),
   gridEstimate: $('gridEstimate'),
   btnStartScan: $('btnStartScan'),
@@ -69,6 +75,7 @@ const els = {
 
 let currentScan = null;
 let scanHistory = [];
+let apiSettings = { scanMode: 'browser', serperApiKey: '', serpApiKey: '' };
 let previewDisabledPinIds = new Set();
 let perspectiveBusiness = null; // null = target business, or competitor object
 let selectedPinId = null;
@@ -132,14 +139,39 @@ function getPreviewGrid() {
   }
 }
 
+function updateScanModeUI() {
+  const mode = els.selectScanMode.value;
+  const isApi = mode === 'serper' || mode === 'serpapi';
+  els.apiKeyGroup.classList.toggle('hidden', !isApi);
+  els.delayGroup.classList.toggle('hidden', isApi);
+
+  if (mode === 'serper') {
+    els.labelApiKey.textContent = 'Serper.dev API Key (stored locally)';
+    els.inputApiKey.value = apiSettings.serperApiKey || '';
+    els.apiKeyHelp.innerHTML =
+      'Get 2,500 free queries at <a href="https://serper.dev" target="_blank" rel="noopener noreferrer" style="color:#60a5fa;">serper.dev</a> (runs 5 pins in parallel).';
+  } else if (mode === 'serpapi') {
+    els.labelApiKey.textContent = 'SerpApi Key (stored locally)';
+    els.inputApiKey.value = apiSettings.serpApiKey || '';
+    els.apiKeyHelp.innerHTML =
+      'Get 100 free searches/mo at <a href="https://serpapi.com" target="_blank" rel="noopener noreferrer" style="color:#60a5fa;">serpapi.com</a> (runs 5 pins in parallel).';
+  }
+}
+
 function updatePreviewGrid(shouldFit = false) {
   const grid = getPreviewGrid();
   if (!grid) return;
 
   const activeCount = grid.pins.filter((p) => p.enabled).length;
-  const delaySec = (Number(els.selectDelay.value) || 2800) / 1000 + 2.2;
-  const estMin = Math.max(0.5, (activeCount * delaySec) / 60);
-  els.gridEstimate.innerHTML = `Active pins: <strong>${activeCount}</strong> • Est. ~${estMin.toFixed(1)} min`;
+  const mode = els.selectScanMode.value;
+  if (mode === 'serper' || mode === 'serpapi') {
+    const estSec = Math.max(2, Math.ceil((activeCount / 5) * 1.1));
+    els.gridEstimate.innerHTML = `Active pins: <strong>${activeCount}</strong> • Est. ~${estSec} sec (Fast API)`;
+  } else {
+    const delaySec = (Number(els.selectDelay.value) || 2800) / 1000 + 2.2;
+    const estMin = Math.max(0.5, (activeCount * delaySec) / 60);
+    els.gridEstimate.innerHTML = `Active pins: <strong>${activeCount}</strong> • Est. ~${estMin.toFixed(1)} min`;
+  }
 
   if (!currentScan || !isScanLive()) {
     // Only show preview pins if there's no completed scan displayed OR user edited setup
@@ -592,10 +624,25 @@ els.btnPickCenter.addEventListener('click', () => togglePickCenter());
   });
 });
 
+els.selectScanMode.addEventListener('change', () => {
+  apiSettings.scanMode = els.selectScanMode.value;
+  updateScanModeUI();
+  updatePreviewGrid(false);
+  sendBg({ type: 'SAVE_API_SETTINGS', settings: apiSettings }).catch(() => {});
+});
+
+els.inputApiKey.addEventListener('input', () => {
+  const mode = els.selectScanMode.value;
+  if (mode === 'serper') apiSettings.serperApiKey = els.inputApiKey.value.trim();
+  if (mode === 'serpapi') apiSettings.serpApiKey = els.inputApiKey.value.trim();
+  sendBg({ type: 'SAVE_API_SETTINGS', settings: apiSettings }).catch(() => {});
+});
+
 els.btnStartScan.addEventListener('click', async () => {
   try {
     perspectiveBusiness = null;
     selectedPinId = null;
+    const mode = els.selectScanMode.value;
     const res = await sendBg({
       type: 'START_SCAN',
       payload: {
@@ -610,6 +657,8 @@ els.btnStartScan.addEventListener('click', async () => {
         shape: els.selectShape.value,
         delayMs: Number(els.selectDelay.value),
         disabledPinIds: [...previewDisabledPinIds],
+        scanMode: mode,
+        apiKey: mode === 'browser' ? '' : els.inputApiKey.value.trim(),
       },
     });
     currentScan = res.scan;
@@ -693,6 +742,11 @@ async function init() {
   try {
     const state = await sendBg({ type: 'GET_STATE' });
     scanHistory = state.history || [];
+    if (state.apiSettings) {
+      apiSettings = { ...apiSettings, ...state.apiSettings };
+      els.selectScanMode.value = apiSettings.scanMode || 'browser';
+    }
+    updateScanModeUI();
     renderHistory();
 
     if (state.activeScan) {

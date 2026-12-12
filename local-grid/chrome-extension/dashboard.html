@@ -101,6 +101,21 @@
           </div>
 
           <div class="field">
+            <label for="selectScanMode">Scan Engine</label>
+            <select id="selectScanMode">
+              <option value="browser" selected>Free Browser Tab (Unlimited, No Key)</option>
+              <option value="serper">Fast API — Serper.dev (2,500 free)</option>
+              <option value="serpapi">Fast API — SerpApi (100/mo free)</option>
+            </select>
+          </div>
+
+          <div id="apiKeyGroup" class="field hidden">
+            <label for="inputApiKey" id="labelApiKey">API Key (stored locally only)</label>
+            <input id="inputApiKey" type="password" placeholder="Paste your API key..." autocomplete="off" />
+            <p class="helper-text" id="apiKeyHelp"></p>
+          </div>
+
+          <div id="delayGroup" class="field">
             <label for="selectDelay">Scan Pacing (Polite Delay)</label>
             <select id="selectDelay">
               <option value="1800">Fast (~1.8s / pin)</option>
