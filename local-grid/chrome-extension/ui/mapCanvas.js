@@ -300,14 +300,24 @@ export class GeoGridMap {
       this.tileCache.delete(firstKey);
     }
 
+    const subs = ['a', 'b', 'c', 'd'];
+    const sub = subs[(wrappedX + y) % subs.length];
+    const primaryUrl = `https://${sub}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${wrappedX}/${y}@2x.png`;
+    const fallbackUrl = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${wrappedX}`;
+
     img.onload = () => {
       entry.loaded = true;
       this.render();
     };
     img.onerror = () => {
-      entry.failed = true;
+      if (!entry.triedFallback) {
+        entry.triedFallback = true;
+        img.src = fallbackUrl;
+      } else {
+        entry.failed = true;
+      }
     };
-    img.src = `https://tile.openstreetmap.org/${z}/${wrappedX}/${y}.png`;
+    img.src = primaryUrl;
     return entry;
   }
 
@@ -482,9 +492,9 @@ export class GeoGridMap {
       ctx.restore();
     }
 
-    // 4. OSM Attribution watermark
+    // 4. Map Attribution watermark
     ctx.save();
-    const attr = '© OpenStreetMap contributors';
+    const attr = '© OpenStreetMap contributors © CARTO';
     ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     const tw = ctx.measureText(attr).width + 12;
     ctx.fillStyle = 'rgba(255,255,255,0.82)';
