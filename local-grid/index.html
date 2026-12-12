@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalGrid — Free Local Falcon-Style Geo-Grid Rank Tracker</title>
+  <meta name="description" content="Free Chrome extension and interactive Geo-Grid report viewer for Google Maps local SEO. Track SoLV, ARP, ATRP, and competitor rankings with no API keys." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">LG</div>
+      <div>
+        <h1>LocalGrid</h1>
+        <p class="subtitle">Free Local Falcon-Style Google Maps Geo-Grid Rank Tracker</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <a href="../" class="btn btn-ghost">← All Tools</a>
+      <button id="btnLoadDemo" class="btn btn-secondary" type="button">Load Sample Report</button>
+      <a href="./localgrid-chrome-extension.zip" download class="btn btn-primary">
+        Download Chrome Extension (.zip)
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero + Download Banner -->
+    <section class="hero-card">
+      <div class="hero-copy">
+        <span class="kicker">100% Free · No API Keys · Runs Locally in Chrome</span>
+        <h2>Track Google Maps Rankings Pin-by-Pin Across Any City</h2>
+        <p>
+          Scan <strong>3×3 up to 13×13</strong> geo-grid coordinates directly on Google Maps from your browser.
+          Automatically calculate <strong>SoLV (Share of Local Voice)</strong>, <strong>ARP</strong>, <strong>ATRP</strong>,
+          and full competitor leaderboards — then export PNG, CSV, or JSON reports.
+        </p>
+        <div class="hero-actions">
+          <a href="./localgrid-chrome-extension.zip" download class="btn btn-primary btn-lg">
+            Download LocalGrid Extension (.zip)
+          </a>
+          <label class="btn btn-secondary btn-lg file-btn" for="jsonFileInput">
+            Open Exported .JSON Report
+          </label>
+          <input id="jsonFileInput" type="file" accept=".json" hidden />
+        </div>
+      </div>
+
+      <div class="install-steps">
+        <h3>3-Step Chrome Install</h3>
+        <ol>
+          <li>Download &amp; unzip <code>localgrid-chrome-extension.zip</code></li>
+          <li>Open <code>chrome://extensions</code> and enable <strong>Developer mode</strong></li>
+          <li>Click <strong>Load unpacked</strong> and select the <code>chrome-extension</code> folder</li>
+        </ol>
+        <p class="muted-note">Works on Chrome, Brave, Edge, and Arc. Zero data leaves your browser.</p>
+      </div>
+    </section>
+
+    <!-- Live Interactive Report Viewer -->
+    <section class="viewer-section">
+      <div class="viewer-header">
+        <div>
+          <h3 id="reportTitle">Interactive Geo-Grid Preview</h3>
+          <p id="reportSubtitle" class="muted">Click any pin to inspect the Top 20 SERP, or click a competitor to view the grid from their perspective.</p>
+        </div>
+        <div class="viewer-actions">
+          <div id="perspectiveChip" class="perspective-chip hidden">
+            Viewing as: <strong id="perspectiveName"></strong>
+            <button id="btnResetPerspective" class="btn-link" type="button">Reset</button>
+          </div>
+          <button id="btnExportPng" class="btn btn-ghost btn-sm" type="button">Export PNG</button>
+          <button id="btnExportCsv" class="btn btn-ghost btn-sm" type="button">Export CSV</button>
+        </div>
+      </div>
+
+      <!-- Local Falcon KPI Strip -->
+      <div class="kpi-strip">
+        <div class="kpi-card kpi-solv">
+          <span class="kpi-label">SoLV (Top 3)</span>
+          <strong class="kpi-value" id="kpiSolv">0.0%</strong>
+          <span class="kpi-sub" id="kpiSolvSub">Share of Local Voice</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">ARP</span>
+          <strong class="kpi-value" id="kpiArp">—</strong>
+          <span class="kpi-sub">Avg rank (found)</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">ATRP</span>
+          <strong class="kpi-value" id="kpiAtrp">—</strong>
+          <span class="kpi-sub">Avg total rank (20+ = 21)</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Found Rate</span>
+          <strong class="kpi-value" id="kpiFound">0.0%</strong>
+          <span class="kpi-sub" id="kpiPins">0 pins</span>
+        </div>
+      </div>
+
+      <!-- Map + Inspector Split -->
+      <div class="viewer-split">
+        <div class="map-wrap">
+          <canvas id="webMapCanvas"></canvas>
+          <div class="map-controls">
+            <button id="btnZoomIn" class="map-btn" title="Zoom In" type="button">+</button>
+            <button id="btnZoomOut" class="map-btn" title="Zoom Out" type="button">−</button>
+            <button id="btnFitGrid" class="map-btn" title="Fit Grid" type="button">⌖</button>
+          </div>
+          <div class="map-legend">
+            <span><i style="background:#16a34a"></i> 1–3</span>
+            <span><i style="background:#84cc16"></i> 4–7</span>
+            <span><i style="background:#f59e0b"></i> 8–12</span>
+            <span><i style="background:#ea580c"></i> 13–20</span>
+            <span><i style="background:#b91c1c"></i> 20+</span>
+          </div>
+        </div>
+
+        <aside class="inspector-card">
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="competitors" type="button">Competitor SoLV</button>
+            <button class="tab-btn" data-tab="serp" type="button">Pin SERP</button>
+          </div>
+          <div id="tab-competitors" class="tab-pane active">
+            <div id="competitorList" class="pane-scroll"></div>
+          </div>
+          <div id="tab-serp" class="tab-pane">
+            <div id="pinSerpHeader" class="serp-header">Click any pin on the map</div>
+            <div id="pinSerpList" class="pane-scroll"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Metrics Guide -->
+    <section class="guide-grid">
+      <div class="guide-card">
+        <h4>SoLV — Share of Local Voice</h4>
+        <p>Percentage of scanned grid pins where your business ranks in the <strong>Local 3-Pack (positions 1–3)</strong>. Higher is better (0%–100%).</p>
+      </div>
+      <div class="guide-card">
+        <h4>ARP — Average Rank Position</h4>
+        <p>Your average ranking position across only the pins where you appear in the <strong>Top 20</strong>. Lower is better (1.00–20.00).</p>
+      </div>
+      <div class="guide-card">
+        <h4>ATRP — Average Total Rank Position</h4>
+        <p>Your average ranking across <strong>every single pin</strong> in the grid, penalizing missing or 20+ pins as <strong>21</strong>. Lower is better (1.00–21.00).</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Built by <a href="https://www.joyalvincent.com/">Joyal Vincent Kuriakose</a></span>
+    <span>Free &amp; runs 100% locally in your browser</span>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LocalGrid</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 320px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 14px;
+      font-size: 13px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .header img { width: 30px; height: 30px; border-radius: 7px; }
+    .header h1 { font-size: 15px; font-weight: 700; }
+    .header p { font-size: 11px; color: #94a3b8; }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .kpi {
+      background: #0f172a;
+      border-radius: 6px;
+      padding: 6px;
+      text-align: center;
+    }
+    .kpi strong { display: block; font-size: 15px; color: #4ade80; }
+    .kpi span { font-size: 10px; color: #94a3b8; }
+    .scan-meta { font-size: 12px; color: #e2e8f0; }
+    .scan-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .btn:last-child { margin-bottom: 0; }
+    .btn-primary { background: #16a34a; color: #ffffff; }
+    .btn-primary:hover { background: #15803d; }
+    .btn-accent { background: #2563eb; color: #ffffff; }
+    .btn-accent:hover { background: #1d4ed8; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="icons/icon48.png" alt="LocalGrid" />
+    <div>
+      <h1>LocalGrid</h1>
+      <p>Free Local Falcon-Style Geo-Grid</p>
+    </div>
+  </div>
+
+  <div id="activeCard" class="card hidden">
+    <div class="card-title" id="scanStatusLabel">Latest Scan</div>
+    <div class="scan-meta" id="scanBiz"></div>
+    <div class="scan-sub" id="scanKw"></div>
+    <div class="kpi-grid">
+      <div class="kpi"><strong id="pSolv">0%</strong><span>SoLV</span></div>
+      <div class="kpi"><strong id="pArp">—</strong><span>ARP</span></div>
+      <div class="kpi"><strong id="pAtrp">—</strong><span>ATRP</span></div>
+    </div>
+  </div>
+
+  <button id="btnDetectAndOpen" class="btn btn-accent" type="button">
+    Detect Active Google Maps Business
+  </button>
+  <button id="btnOpenDashboard" class="btn btn-primary" type="button">
+    Open Geo-Grid Dashboard
+  </button>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

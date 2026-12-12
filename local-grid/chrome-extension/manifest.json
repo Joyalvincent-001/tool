@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Local Falcon Grid — Free Geo-Grid Rank Tracker",
+  "short_name": "LocalGrid",
+  "version": "1.0.0",
+  "description": "Free Local Falcon-style Geo-Grid rank tracker for Google Maps. Compute SoLV, ARP, ATRP, and competitor rankings directly in your browser without API keys.",
+  "permissions": [
+    "tabs",
+    "scripting",
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://www.google.com/maps/*",
+    "https://maps.google.com/*",
+    "https://nominatim.openstreetmap.org/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Local Falcon Grid",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

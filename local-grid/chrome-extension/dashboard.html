@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Falcon Grid — Free Geo-Grid Rank Tracker</title>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar: Scan Setup & Controls -->
+    <aside class="sidebar">
+      <div class="brand-header">
+        <img src="icons/icon48.png" alt="LocalGrid" class="brand-logo" />
+        <div>
+          <h1>LocalGrid</h1>
+          <p class="subtitle">Free Geo-Grid Rank Tracker</p>
+        </div>
+      </div>
+
+      <div class="sidebar-scroll">
+        <section class="panel-section">
+          <button id="btnDetectMaps" class="btn btn-accent btn-full" type="button">
+            Detect from Google Maps Tab
+          </button>
+          <p id="detectStatus" class="helper-text"></p>
+        </section>
+
+        <section class="panel-section">
+          <div class="field">
+            <label for="inputBusiness">Target Business Name</label>
+            <input id="inputBusiness" type="text" placeholder="e.g. Joe's Pizza" autocomplete="off" />
+            <input id="inputFtid" type="hidden" />
+          </div>
+
+          <div class="field">
+            <label for="inputKeyword">Search Keyword</label>
+            <input id="inputKeyword" type="text" placeholder="e.g. best pizza near me" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label for="inputAddress">Jump to Address / City (Optional)</label>
+            <div class="input-row">
+              <input id="inputAddress" type="text" placeholder="e.g. Austin, TX" autocomplete="off" />
+              <button id="btnGeocode" class="btn btn-secondary btn-sm" type="button">Find</button>
+            </div>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="inputLat">Center Latitude</label>
+              <input id="inputLat" type="number" step="0.000001" value="40.748441" />
+            </div>
+            <div class="field">
+              <label for="inputLng">Center Longitude</label>
+              <input id="inputLng" type="number" step="0.000001" value="-73.985664" />
+            </div>
+          </div>
+
+          <button id="btnPickCenter" class="btn btn-outline btn-full btn-sm" type="button">
+            Click Map to Set Center Pin
+          </button>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-title">Geo-Grid Settings</h2>
+
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="selectGridSize">Grid Size</label>
+              <select id="selectGridSize">
+                <option value="3">3 × 3 (9 pins)</option>
+                <option value="5" selected>5 × 5 (25 pins)</option>
+                <option value="7">7 × 7 (49 pins)</option>
+                <option value="9">9 × 9 (81 pins)</option>
+                <option value="11">11 × 11 (121 pins)</option>
+                <option value="13">13 × 13 (169 pins)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="selectShape">Grid Shape</label>
+              <select id="selectShape">
+                <option value="square" selected>Square</option>
+                <option value="circle">Circle</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="inputRadius">Radius</label>
+              <input id="inputRadius" type="number" step="0.5" min="0.2" max="100" value="3" />
+            </div>
+            <div class="field">
+              <label for="selectUnit">Unit</label>
+              <select id="selectUnit">
+                <option value="mi" selected>Miles (mi)</option>
+                <option value="km">Kilometers (km)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="selectDelay">Scan Pacing (Polite Delay)</label>
+            <select id="selectDelay">
+              <option value="1800">Fast (~1.8s / pin)</option>
+              <option value="2800" selected>Balanced (~2.8s / pin)</option>
+              <option value="4500">Safe (~4.5s / pin)</option>
+            </select>
+          </div>
+
+          <div class="grid-estimate" id="gridEstimate">
+            Active pins: <strong>25</strong> • Est. ~1.5 min
+          </div>
+          <p class="helper-text">Tip: Click any preview pin on the map to disable/enable it before scanning.</p>
+        </section>
+
+        <section class="panel-section controls-section">
+          <div class="btn-group-main">
+            <button id="btnStartScan" class="btn btn-primary btn-full" type="button">
+              Run Geo-Grid Scan
+            </button>
+          </div>
+
+          <div id="activeControls" class="btn-group-row hidden">
+            <button id="btnPauseResume" class="btn btn-warning" type="button">Pause</button>
+            <button id="btnStopScan" class="btn btn-danger" type="button">Stop</button>
+          </div>
+
+          <div id="blockedBanner" class="alert-banner hidden">
+            <p id="blockedText"></p>
+            <div class="btn-group-row">
+              <button id="btnFocusScannerTab" class="btn btn-secondary btn-sm" type="button">
+                Open Scanner Tab
+              </button>
+              <button id="btnResumeAfterBlock" class="btn btn-primary btn-sm" type="button">
+                Resume Scan
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-area">
+      <!-- Top Metrics Bar (Local Falcon KPIs) -->
+      <header class="metrics-bar">
+        <div class="metric-card metric-solv">
+          <span class="metric-label" title="Share of Local Voice: % of scanned pins ranking in the Local 3-Pack (positions 1–3)">
+            SoLV (Top 3)
+          </span>
+          <strong class="metric-value" id="metricSolv">0.0%</strong>
+          <span class="metric-sub" id="metricSolvSub">0 / 0 pins in 3-pack</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label" title="Average Rank Position across pins where the business appeared in Top 20">
+            ARP
+          </span>
+          <strong class="metric-value" id="metricArp">—</strong>
+          <span class="metric-sub">Avg rank (found)</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label" title="Average Total Rank Position across ALL scanned pins (20+ / not found counts as 21)">
+            ATRP
+          </span>
+          <strong class="metric-value" id="metricAtrp">—</strong>
+          <span class="metric-sub">Avg rank (all pins)</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">Found Rate</span>
+          <strong class="metric-value" id="metricFound">0.0%</strong>
+          <span class="metric-sub" id="metricProgress">Ready to scan</span>
+        </div>
+
+        <div class="metric-card metric-dist">
+          <span class="metric-label">Rank Distribution</span>
+          <div class="dist-bar" id="distBar">
+            <div class="dist-seg seg-r1" style="width:0%" title="#1"></div>
+            <div class="dist-seg seg-r23" style="width:0%" title="#2-3"></div>
+            <div class="dist-seg seg-r410" style="width:0%" title="#4-10"></div>
+            <div class="dist-seg seg-r1120" style="width:0%" title="#11-20"></div>
+            <div class="dist-seg seg-nf" style="width:0%" title="20+"></div>
+          </div>
+          <div class="dist-legend" id="distLegend">
+            <span>#1: 0</span>
+            <span>#2-3: 0</span>
+            <span>#4-10: 0</span>
+            <span>#11-20: 0</span>
+            <span>20+: 0</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Status & Perspective Strip -->
+      <div class="status-strip">
+        <div class="status-left">
+          <span id="statusDot" class="status-dot dot-idle"></span>
+          <span id="statusMessage">Configure your business &amp; keyword, then click Run Geo-Grid Scan.</span>
+        </div>
+        <div id="perspectiveChip" class="perspective-chip hidden">
+          <span>Viewing grid as: <strong id="perspectiveName"></strong></span>
+          <button id="btnResetPerspective" class="btn-link" type="button">Reset to Target</button>
+        </div>
+        <div class="export-actions">
+          <button id="btnExportPng" class="btn btn-secondary btn-xs" type="button" disabled>Export PNG</button>
+          <button id="btnExportCsv" class="btn btn-secondary btn-xs" type="button" disabled>Export CSV</button>
+          <button id="btnExportJson" class="btn btn-secondary btn-xs" type="button" disabled>Export JSON</button>
+        </div>
+      </div>
+
+      <!-- Split Workspace: Map + Right Inspector -->
+      <div class="workspace-split">
+        <div class="map-container">
+          <canvas id="gridMapCanvas"></canvas>
+
+          <div class="map-controls">
+            <button id="btnZoomIn" class="map-ctrl-btn" title="Zoom In" type="button">+</button>
+            <button id="btnZoomOut" class="map-ctrl-btn" title="Zoom Out" type="button">−</button>
+            <button id="btnFitGrid" class="map-ctrl-btn" title="Fit Grid" type="button">⌖</button>
+          </div>
+
+          <div class="map-legend">
+            <span class="legend-item"><i class="dot" style="background:#16a34a"></i> 1–3</span>
+            <span class="legend-item"><i class="dot" style="background:#84cc16"></i> 4–7</span>
+            <span class="legend-item"><i class="dot" style="background:#f59e0b"></i> 8–12</span>
+            <span class="legend-item"><i class="dot" style="background:#ea580c"></i> 13–20</span>
+            <span class="legend-item"><i class="dot" style="background:#b91c1c"></i> 20+</span>
+          </div>
+        </div>
+
+        <aside class="inspector-panel">
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="competitors" type="button">Competitors</button>
+            <button class="tab-btn" data-tab="pin" type="button">Pin SERP</button>
+            <button class="tab-btn" data-tab="history" type="button">History</button>
+          </div>
+
+          <!-- Competitors Tab -->
+          <div id="tab-competitors" class="tab-pane active">
+            <div class="pane-header">
+              <span>Share of Local Voice Leaderboard</span>
+              <span class="pane-hint">Click a row to view their grid</span>
+            </div>
+            <div id="competitorList" class="list-scroll">
+              <div class="empty-state">Run a scan to see competitor SoLV, ARP, and ATRP rankings.</div>
+            </div>
+          </div>
+
+          <!-- Pin SERP Inspector Tab -->
+          <div id="tab-pin" class="tab-pane">
+            <div class="pane-header">
+              <span id="pinSerpTitle">Select a scanned pin on the map</span>
+              <a id="pinOpenMapsLink" class="btn-link hidden" target="_blank" rel="noopener noreferrer">Open in Maps ↗</a>
+            </div>
+            <div id="pinSerpList" class="list-scroll">
+              <div class="empty-state">Click any ranked pin on the map to inspect the Top 20 organic Google Maps results at that coordinate.</div>
+            </div>
+          </div>
+
+          <!-- History & Compare Tab -->
+          <div id="tab-history" class="tab-pane">
+            <div class="pane-header">
+              <span>Saved Scans</span>
+              <span class="pane-hint">Compare or reload</span>
+            </div>
+            <div id="compareBox" class="compare-box hidden"></div>
+            <div id="historyList" class="list-scroll">
+              <div class="empty-state">Completed scans are saved automatically here.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>
