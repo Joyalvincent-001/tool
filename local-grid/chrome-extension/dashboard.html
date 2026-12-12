@@ -221,6 +221,7 @@
           <button id="btnResetPerspective" class="btn-link" type="button">Reset to Target</button>
         </div>
         <div class="export-actions">
+          <button id="btnViewMapsTab" class="btn btn-secondary btn-xs hidden" type="button">View Maps Tab</button>
           <button id="btnExportPng" class="btn btn-secondary btn-xs" type="button" disabled>Export PNG</button>
           <button id="btnExportCsv" class="btn btn-secondary btn-xs" type="button" disabled>Export CSV</button>
           <button id="btnExportJson" class="btn btn-secondary btn-xs" type="button" disabled>Export JSON</button>
@@ -236,6 +237,12 @@
             <button id="btnZoomIn" class="map-ctrl-btn" title="Zoom In" type="button">+</button>
             <button id="btnZoomOut" class="map-ctrl-btn" title="Zoom Out" type="button">−</button>
             <button id="btnFitGrid" class="map-ctrl-btn" title="Fit Grid" type="button">⌖</button>
+          </div>
+
+          <div class="map-layer-switch" role="group" aria-label="Map style">
+            <button class="layer-btn active" data-layer="google" type="button">Google Maps</button>
+            <button class="layer-btn" data-layer="satellite" type="button">Satellite</button>
+            <button class="layer-btn" data-layer="carto" type="button">Clean</button>
           </div>
 
           <div class="map-legend">

@@ -57,6 +57,7 @@ const els = {
   perspectiveName: $('perspectiveName'),
   btnResetPerspective: $('btnResetPerspective'),
 
+  btnViewMapsTab: $('btnViewMapsTab'),
   btnExportPng: $('btnExportPng'),
   btnExportCsv: $('btnExportCsv'),
   btnExportJson: $('btnExportJson'),
@@ -462,7 +463,11 @@ function renderActiveScan(shouldFit = false) {
     els.btnPauseResume.textContent = 'Pause';
   }
 
-  // Blocked banner
+  // Blocked banner & View Maps Tab button
+  const showMapsTabBtn =
+    live && (!currentScan.scanMode || currentScan.scanMode === 'browser');
+  els.btnViewMapsTab.classList.toggle('hidden', !showMapsTabBtn);
+
   if (status === 'blocked') {
     els.blockedBanner.classList.remove('hidden');
     els.blockedText.textContent = currentScan.statusMessage;
@@ -691,6 +696,19 @@ els.btnStopScan.addEventListener('click', async () => {
 
 els.btnFocusScannerTab.addEventListener('click', () => {
   sendBg({ type: 'FOCUS_SCANNER_TAB' }).catch((e) => alert(e.message));
+});
+
+els.btnViewMapsTab.addEventListener('click', () => {
+  sendBg({ type: 'FOCUS_SCANNER_TAB' }).catch((e) => alert(e.message));
+});
+
+document.querySelectorAll('.layer-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document
+      .querySelectorAll('.layer-btn')
+      .forEach((b) => b.classList.toggle('active', b === btn));
+    map.setLayer(btn.dataset.layer);
+  });
 });
 
 els.btnResumeAfterBlock.addEventListener('click', () => {

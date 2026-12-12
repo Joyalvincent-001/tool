@@ -345,6 +345,34 @@ html, body {
   cursor: pointer;
 }
 
+.map-layer-switch {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 7px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.layer-btn {
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 9px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.layer-btn.active {
+  background: #22c55e;
+  color: #052e16;
+}
+
 .map-legend {
   position: absolute;
   bottom: 10px;

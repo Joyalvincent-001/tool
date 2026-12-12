@@ -222,6 +222,14 @@ document.querySelectorAll('.tab-btn').forEach((btn) => {
 $('btnZoomIn').addEventListener('click', () => map.setZoom(map.zoom + 1));
 $('btnZoomOut').addEventListener('click', () => map.setZoom(map.zoom - 1));
 $('btnFitGrid').addEventListener('click', () => map.fitGrid());
+document.querySelectorAll('.layer-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document
+      .querySelectorAll('.layer-btn')
+      .forEach((b) => b.classList.toggle('active', b === btn));
+    map.setLayer(btn.dataset.layer);
+  });
+});
 $('btnResetPerspective').addEventListener('click', () => {
   perspectiveBusiness = null;
   renderScan(false);

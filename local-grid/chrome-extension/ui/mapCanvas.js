@@ -55,6 +55,7 @@ export class GeoGridMap {
     this.selectedPinId = null;
     this.pinRankResolver = (pin) => pin.rank;
     this.isPickCenterMode = false;
+    this.layer = 'google'; // 'google' | 'satellite' | 'carto'
 
     this.tileCache = new Map();
     this.isDragging = false;
@@ -186,6 +187,14 @@ export class GeoGridMap {
     this._rafId = requestAnimationFrame(tick);
   }
 
+  setLayer(layerName) {
+    if (!['google', 'satellite', 'carto'].includes(layerName)) return;
+    if (this.layer === layerName) return;
+    this.layer = layerName;
+    this.tileCache.clear();
+    this.render();
+  }
+
   setPickCenterMode(enabled) {
     this.isPickCenterMode = Boolean(enabled);
     this.canvas.style.cursor = this.isPickCenterMode ? 'crosshair' : 'grab';
@@ -285,7 +294,7 @@ export class GeoGridMap {
     const wrappedX = ((x % maxTile) + maxTile) % maxTile;
     if (y < 0 || y >= maxTile) return null;
 
-    const key = `${z}/${wrappedX}/${y}`;
+    const key = `${this.layer}/${z}/${wrappedX}/${y}`;
     const cached = this.tileCache.get(key);
     if (cached) return cached;
 
@@ -300,17 +309,26 @@ export class GeoGridMap {
       this.tileCache.delete(firstKey);
     }
 
+    const mt = (wrappedX + y) % 4;
     const subs = ['a', 'b', 'c', 'd'];
     const sub = subs[(wrappedX + y) % subs.length];
-    const primaryUrl = `https://${sub}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${wrappedX}/${y}@2x.png`;
-    const fallbackUrl = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${wrappedX}`;
+
+    let primaryUrl;
+    if (this.layer === 'satellite') {
+      primaryUrl = `https://mt${mt}.google.com/vt/lyrs=y&x=${wrappedX}&y=${y}&z=${z}&hl=en`;
+    } else if (this.layer === 'carto') {
+      primaryUrl = `https://${sub}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${wrappedX}/${y}@2x.png`;
+    } else {
+      primaryUrl = `https://mt${mt}.google.com/vt/lyrs=m&x=${wrappedX}&y=${y}&z=${z}&hl=en`;
+    }
+    const fallbackUrl = `https://${sub}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${wrappedX}/${y}@2x.png`;
 
     img.onload = () => {
       entry.loaded = true;
       this.render();
     };
     img.onerror = () => {
-      if (!entry.triedFallback) {
+      if (!entry.triedFallback && primaryUrl !== fallbackUrl) {
         entry.triedFallback = true;
         img.src = fallbackUrl;
       } else {
@@ -494,7 +512,10 @@ export class GeoGridMap {
 
     // 4. Map Attribution watermark
     ctx.save();
-    const attr = '© OpenStreetMap contributors © CARTO';
+    const attr =
+      this.layer === 'carto'
+        ? '© OpenStreetMap contributors © CARTO'
+        : 'Map data © Google';
     ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     const tw = ctx.measureText(attr).width + 12;
     ctx.fillStyle = 'rgba(255,255,255,0.82)';
