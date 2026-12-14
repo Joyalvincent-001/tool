@@ -4,16 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Free Marketing Budget Calculator India (₹) — Joyal Vincent Kuriakose</title>
-    <meta name="description" content="Calculate monthly ad spend split (Meta, Google, WhatsApp, SEO) for Indian businesses in under 30 seconds. Free tool by Joyal Vincent Kuriakose.">
-    <!-- Google Fonts -->
+    <meta name="description" content="See how much to spend on marketing each month, how many customers it can bring, and if you make money. Free calculator in ₹ for Indian businesses.">
+    <meta property="og:title" content="Will your marketing budget make money?">
+    <meta property="og:description" content="Put in your bill value and profit. See the budget, the customers and the break-even point in ₹.">
+    <meta property="og:type" content="website">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-
-    <!-- Site Header (Neil Patel / ExploreMayank Style) -->
     <header class="site-header">
         <div class="header-container">
             <a href="../" class="site-logo">
@@ -21,140 +21,143 @@
                 <span class="logo-name">Joyal Vincent Kuriakose</span>
             </a>
             <nav class="site-nav">
-                <a href="../">← All Free Tools</a>
-                <a href="#about">About</a>
-                <a href="https://wa.me/?text=Hi%20Joyal,%20I%20want%20to%20discuss%20my%20marketing%20budget" target="_blank" class="nav-btn-whatsapp">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                    WhatsApp Joyal
-                </a>
+                <a href="../">All free tools</a>
+                <a href="#about" class="nav-about">About</a>
+                <a href="https://wa.me/918921537818?text=Hi%20Joyal%2C%20I%20want%20to%20discuss%20my%20marketing%20budget." target="_blank" rel="noopener" class="nav-btn-whatsapp">WhatsApp Joyal</a>
             </nav>
         </div>
     </header>
 
-    <!-- Main Content Container -->
     <div class="page-wrapper" id="tool">
-        
-        <!-- Hero Title Section -->
         <div class="hero-section">
-            <span class="tool-tag">🇮🇳 Indian Business Growth Tool</span>
-            <h1>Marketing Budget & Spend Split Calculator</h1>
-            <p>Calculate your optimal monthly marketing spend & channel split (Meta Ads, Google, WhatsApp Funnels, SEO) tailored for the Indian market in under 30 seconds.</p>
+            <h1>Marketing budget calculator</h1>
+            <p>See how much to spend each month, how many customers it can bring, and whether you make money.</p>
         </div>
 
-        <!-- Tool Card Container -->
-        <main class="tool-card">
-            
-            <form id="calculatorForm" class="tool-form" onsubmit="event.preventDefault();">
-                
-                <!-- Input 1: Indian Business Category -->
-                <div class="form-section">
-                    <label class="section-label">1. Business Model in India</label>
-                    <div class="pill-options" id="businessTypePills">
-                        <button type="button" class="pill-btn active" data-value="b2b">B2B SaaS / IT Exports</button>
-                        <button type="button" class="pill-btn" data-value="ecom">Indian D2C / E-Commerce</button>
-                        <button type="button" class="pill-btn" data-value="local">Local Business / Real Estate</button>
-                        <button type="button" class="pill-btn" data-value="creator">Agency / Personal Brand</button>
+        <main class="tool-layout">
+            <form id="calculatorForm" class="tool-card tool-form" novalidate>
+                <fieldset class="form-section">
+                    <legend class="section-label">1. Your business</legend>
+                    <p class="hint">Pick one to load example numbers. Then change them to your own.</p>
+                    <div class="pill-options" id="businessTypePills"></div>
+                    <div class="fields">
+                        <div class="field" data-field="sales" data-unit="₹" data-label="Sales in a month"></div>
+                        <div class="field" data-field="bill" data-unit="₹" data-label="Average bill per customer"></div>
+                        <div class="field" data-field="margin" data-suffix="%" data-label="Profit from each bill" data-hint="What is left after product, material, shipping and commission. Do not take out rent and salaries."></div>
+                        <div class="field" data-field="visits" data-suffix="times" data-label="How often one customer buys in a year" data-hint="Put 1 if they buy only once."></div>
                     </div>
-                </div>
+                </fieldset>
 
-                <!-- Input 2: Monthly Revenue Range in INR -->
-                <div class="form-section">
-                    <div class="label-row">
-                        <label class="section-label" for="monthlyRevInput">2. Monthly Revenue (₹ INR)</label>
-                        <span class="lakh-helper" id="lakhHelperText">₹5.0 Lakhs / month</span>
+                <fieldset class="form-section">
+                    <legend class="section-label">2. Your goal</legend>
+                    <div class="fields">
+                        <div class="field" data-field="goal" data-label="New customers you want in a month"></div>
+                        <div class="field" data-field="max" data-unit="₹" data-label="Most you can spend in a month" data-hint="Everything together: ads, videos and agency."></div>
+                        <div class="field" data-field="fee" data-unit="₹" data-label="Agency, video and design cost in a month" data-hint="Put 0 if you do it yourself."></div>
                     </div>
-                    <div class="input-wrapper">
-                        <span class="currency-prefix">₹</span>
-                        <input type="number" id="monthlyRevInput" class="custom-input" value="500000" step="25000" min="25000">
-                    </div>
-                </div>
+                </fieldset>
 
-                <!-- Input 3: Target Growth Pace -->
-                <div class="form-section">
-                    <label class="section-label">3. Desired Growth Target</label>
-                    <div class="radio-cards">
-                        <label class="radio-box">
-                            <input type="radio" name="growthGoal" value="steady">
-                            <div class="radio-box-inner">
-                                <strong>Steady Growth</strong>
-                                <span>6% – 8% spend ratio</span>
-                            </div>
-                        </label>
-                        <label class="radio-box active">
-                            <input type="radio" name="growthGoal" value="balanced" checked>
-                            <div class="radio-box-inner">
-                                <strong>Balanced Scale</strong>
-                                <span>12% – 15% spend ratio</span>
-                            </div>
-                        </label>
-                        <label class="radio-box">
-                            <input type="radio" name="growthGoal" value="aggressive">
-                            <div class="radio-box-inner">
-                                <strong>Aggressive Blitz</strong>
-                                <span>18% – 25% spend ratio</span>
-                            </div>
-                        </label>
+                <fieldset class="form-section">
+                    <legend class="section-label">3. Your ads</legend>
+                    <div class="switch" role="radiogroup" aria-label="Ad numbers">
+                        <label><input type="radio" name="own" value="no" checked><span>I have not run ads</span></label>
+                        <label><input type="radio" name="own" value="yes"><span>I ran ads last month</span></label>
                     </div>
-                </div>
+                    <div class="fields" id="guessFields">
+                        <div class="field" data-field="cpl" data-unit="₹" data-label="Cost of one enquiry" data-hint="A starting guess. Real costs change a lot by town, offer and season."></div>
+                        <div class="field" data-field="close" data-label="Out of 100 enquiries, how many buy?"></div>
+                    </div>
+                    <div class="fields" id="ownFields" hidden>
+                        <div class="field" data-field="pastSpend" data-unit="₹" data-label="Ad spend last month" data-hint="The amount shown in Ads Manager, before GST."></div>
+                        <div class="field" data-field="pastLeads" data-label="Enquiries you got"></div>
+                        <div class="field" data-field="pastCustomers" data-label="How many of them bought"></div>
+                    </div>
+                    <label class="check"><input type="checkbox" id="claimGst"><span>I claim back the GST on my ad bills. If not ticked, 18% GST is added to the ad cost.</span></label>
+                </fieldset>
+                <p class="hint">Your numbers are saved on this device. Come back after a month of ads, choose "I ran ads last month" and check the plan again. <button type="button" class="link-btn" id="clearBtn">Clear my numbers</button></p>
             </form>
 
-            <hr class="divider">
-
-            <!-- Result Report Card -->
-            <div class="result-report" id="resultReport">
-                <div class="report-header">
-                    <h2>Suggested Monthly Marketing Budget</h2>
-                    <div class="hero-budget-val" id="monthlyBudgetDisplay">₹62,500 <span class="per-mo">/ month</span></div>
-                    <p class="report-subtitle" id="annualBudgetSubtitle">Equivalent to ₹7.5 Lakhs/year (12.5% of monthly revenue)</p>
-                </div>
-
-                <!-- Channel Breakdown Cards -->
-                <div class="breakdown-grid" id="breakdownGrid">
-                    <!-- Populated dynamically via app.js -->
-                </div>
-
-                <!-- Indian Market Consultant Advice -->
-                <div class="consultant-note">
-                    <div class="note-quote">
-                        <span class="advisor-title">💡 Joyal's Growth Insight for India:</span>
-                        <span id="consultantAdviceText">For Indian B2B & SaaS brands, capture high-intent Google Search traffic first, then retarget leads via WhatsApp automation for high conversion.</span>
+            <section class="tool-card result" id="result" aria-label="Your result">
+                <div class="print-head"><strong>Marketing budget plan</strong> <span id="printDate"></span><br>Questions? Joyal Vincent Kuriakose, +91 89215 37818, joyalvincent.com</div>
+                <div class="result" id="resultBody"></div>
+                <div id="contact">
+                    <div class="plan-actions">
+                        <button type="button" class="plain-btn" id="pdfBtn">Save as PDF</button>
+                        <button type="button" class="plain-btn" id="copyBtn">Copy this plan</button>
+                    </div>
+                    <div class="cta-box">
+                        <h3>Get a free call about this plan</h3>
+                        <p>Joyal will look at your numbers and tell you what to change first.</p>
+                        <form id="callForm" novalidate>
+                            <label for="callName">Your name</label>
+                            <input id="callName" name="name" autocomplete="name" maxlength="60">
+                            <label for="callMobile">Mobile number</label>
+                            <input id="callMobile" name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20">
+                            <label for="callTime">Best time to call</label>
+                            <select id="callTime"><option>Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select>
+                            <div class="trap" aria-hidden="true"><label for="callSite">Leave this empty</label><input id="callSite" tabindex="-1" autocomplete="off"></div>
+                            <label class="check"><input type="checkbox" id="callOk"><span>Joyal can call or WhatsApp me about this plan. Send my name, number and the plan above.</span></label>
+                            <button type="submit" class="primary-cta-btn" id="callBtn">Ask for a free call</button>
+                            <p class="call-note" id="callNote" role="status"></p>
+                        </form>
+                        <p id="callDone" class="call-done" tabindex="-1" hidden></p>
+                        <a class="secondary-cta-btn" id="waBtn" target="_blank" rel="noopener" href="https://wa.me/918921537818">Chat on WhatsApp instead</a>
                     </div>
                 </div>
-
-                <!-- High-Converting Lead-Gen CTA -->
-                <div class="cta-box">
-                    <div class="cta-content">
-                        <h3>Want Joyal to build your customized growth campaign?</h3>
-                        <p>Get an expert audit & tailored digital growth roadmap designed specifically for your Indian customer acquisition channels.</p>
-                        
-                        <div class="cta-actions">
-                            <a href="https://wa.me/?text=Hi%20Joyal,%20I%20just%20calculated%20my%20marketing%20budget%20on%20your%20tool%20and%20would%20like%20a%20strategy%20consultation." target="_blank" class="primary-cta-btn">
-                                💬 WhatsApp Joyal for Free Consult &rarr;
-                            </a>
-                            <button type="button" id="copyReportBtn" class="secondary-cta-btn">
-                                📋 Copy Result Summary
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            </section>
         </main>
 
-        <!-- Consultant Info Footer Section (ExploreMayank Style) -->
+        <section class="text-section">
+            <h2>Example: a salon with ₹3 lakh in monthly sales</h2>
+            <p>The average bill is ₹1,200 and ₹720 of that is profit. A customer comes back 4 times a year. The owner wants 25 new customers a month and pays ₹5,000 for videos.</p>
+            <p>If one enquiry costs ₹120 and 25 out of 100 enquiries book, the owner needs about ₹19,160 a month. Each new customer costs ₹766. That is ₹46 more than the first bill earns, so the salon makes its money on the second visit.</p>
+            <p>So this owner should ask for the next booking before the customer leaves. Without repeat visits, the same budget loses money.</p>
+        </section>
+
+        <section class="text-section">
+            <h2>How the numbers are worked out</h2>
+            <ul>
+                <li><strong>Ad cost of one customer:</strong> cost of one enquiry, plus GST if you cannot claim it, divided by the share of enquiries that buy.</li>
+                <li><strong>Budget:</strong> that cost × the customers you want, plus your agency and video cost. It never goes above the most you can spend.</li>
+                <li><strong>Makes money or not:</strong> the cost of one customer against the profit from that customer, on the first bill and over a year.</li>
+                <li><strong>Number of ad channels:</strong> one if you expect under 30 enquiries a month, two if under 100, then three. This is a working rule, so you can tell which one works.</li>
+            </ul>
+            <p>The loaded numbers are examples and not a promise of results. Use your own numbers as soon as you have one month of ads. Ask your accountant about GST.</p>
+        </section>
+
+        <section class="text-section">
+            <h2>More free tools</h2>
+            <ul>
+                <li><a href="https://www.joyalvincent.com/free-seo-checker">SEO checker</a>: find what is missing on your website.</li>
+                <li><a href="../local-grid/">LocalGrid</a>: see where your shop ranks on Google Maps.</li>
+                <li><a href="../instagram-comment-picker/">Instagram comment picker</a>: pick a giveaway winner.</li>
+            </ul>
+        </section>
+
         <section class="consultant-bio-card" id="about">
-            <div class="bio-avatar">JK</div>
+            <div class="bio-avatar" aria-hidden="true">JK</div>
             <div class="bio-details">
-                <h3>Joyal Vincent Kuriakose</h3>
-                <p>Growth & Marketing Consultant helping Indian startups, D2C brands, and SMBs scale predictably through data-backed performance media and conversion rate optimization.</p>
+                <h2>Joyal Vincent Kuriakose</h2>
+                <p>Freelance marketing consultant in Kerala. I help local businesses with Google, ads and branding. <a href="https://www.joyalvincent.com/">joyalvincent.com</a></p>
             </div>
         </section>
 
-        <!-- Footer -->
         <footer class="site-footer">
-            <p>&copy; 2026 Joyal Vincent Kuriakose · Free Marketing Tools for Indian Businesses</p>
+            <p>&copy; 2026 Joyal Vincent Kuriakose. Your sales and profit numbers stay on your device unless you send them. <button type="button" class="link-btn" id="trackChange">Tracking choice</button> <a href="https://www.joyalvincent.com/privacy">Privacy</a></p>
         </footer>
     </div>
 
+    <p id="status" class="sr-only" role="status"></p>
+    <a href="#result" class="result-bar" id="resultBar"><span id="barText"></span><strong>See result</strong></a>
+
+    <div class="notice" id="trackNotice" role="region" aria-label="Tracking choice" hidden>
+        <p>We count visits with Google Analytics. If you tap OK, you may also see Joyal's ads on Instagram and Facebook.</p>
+        <div><button type="button" data-choice="no">No thanks</button><button type="button" data-choice="yes">OK</button></div>
+    </div>
+
+    <script src="track.js"></script>
+    <script src="contact.js"></script>
+    <script src="calc.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
