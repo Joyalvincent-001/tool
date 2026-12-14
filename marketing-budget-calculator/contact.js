@@ -5,9 +5,11 @@
     const WHATSAPP = '918921537818';
     const $ = id => document.getElementById(id);
     const form = $('callForm'), note = $('callNote'), btn = $('callBtn');
-    let plan = null, sending = false;
+    let plan = null, sending = false, chatText = '';
 
-    const chat = text => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+    // Analytics can record the address of a clicked link. So links on the page hold only the
+    // WhatsApp number, and the plan or phone number is added here when the chat opens.
+    const openChat = text => window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     function cleanMobile(v) {
         const n = String(v).replace(/\D/g, '').replace(/^(0091|91|0)(?=\d{10}$)/, '');
         return /^[6-9]\d{9}$/.test(n) && !/^(\d)\1{9}$/.test(n) ? n : '';
@@ -17,7 +19,7 @@
         setPlan(next) {
             plan = next;
             $('contact').hidden = !plan;
-            if (plan) $('waBtn').href = chat('Hi Joyal, I used your budget calculator. Can you check this?\n\n' + plan.text);
+            if (plan) chatText = 'Hi Joyal, I used your budget calculator. Can you check this?\n\n' + plan.text;
         }
     };
     if (!LEAD_URL) btn.textContent = 'Ask for a call on WhatsApp';
@@ -25,7 +27,7 @@
     function say(text, bad) { note.textContent = text; note.className = bad ? 'call-note bad' : 'call-note'; }
 
     form.addEventListener('focusin', () => window.track('callback_started'), { once: true });
-    $('waBtn').addEventListener('click', () => window.track('whatsapp_click', { business: plan && plan.type }));
+    $('waBtn').addEventListener('click', e => { e.preventDefault(); openChat(chatText); window.track('whatsapp_click', { business: plan && plan.type }); });
 
     form.addEventListener('submit', async e => {
         e.preventDefault();
@@ -41,7 +43,7 @@
         const message = `Hi Joyal, please call me about my marketing plan.\nName: ${name}\nMobile: ${mobile}\nBest time: ${time}\n\n${plan.text}`;
         if (!LEAD_URL) {
             window.track('whatsapp_click', { business: plan.type, from: 'callback' });
-            window.open(chat(message), '_blank', 'noopener');
+            openChat(message);
             return say('WhatsApp is open. Press send there to finish.');
         }
 
@@ -64,8 +66,9 @@
             window.track('callback_failed');
             note.className = 'call-note bad';
             note.textContent = 'Your request did not go through. ';
-            const a = Object.assign(document.createElement('a'), { href: chat(message), target: '_blank', rel: 'noopener', textContent: 'Send it on WhatsApp' });
-            note.append(a);
+            const b = Object.assign(document.createElement('button'), { type: 'button', className: 'link-btn', textContent: 'Send it on WhatsApp' });
+            b.addEventListener('click', () => openChat(message));
+            note.append(b);
         } finally {
             clearTimeout(timer);
             sending = false; btn.disabled = false; btn.textContent = 'Ask for a free call';

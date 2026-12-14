@@ -23,10 +23,14 @@
     function startAnalytics() {
         window.dataLayer = window.dataLayer || [];
         window.gtag = function () { window.dataLayer.push(arguments); };
+        // Visit counting only. Google's ad features stay off until the visitor taps OK.
+        gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+        if (choice === 'yes') allowAds();
         gtag('js', new Date());
         gtag('config', GA, { allow_google_signals: false, allow_ad_personalization_signals: false });
         add('https://www.googletagmanager.com/gtag/js?id=' + GA);
     }
+    function allowAds() { gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' }); }
     function startPixel() {
         if (pixelOn) return;
         pixelOn = true;
@@ -53,8 +57,10 @@
         notice.hidden = true;
         document.body.classList.remove('has-notice');
         window['ga-disable-' + GA] = value === 'no';
-        if (value === 'yes') startPixel();
-        else if (pixelOn) location.reload();       // the only sure way to unload it
+        if (value === 'yes') {
+            if (!window.gtag) startAnalytics(); else allowAds();
+            startPixel();
+        } else if (pixelOn) location.reload();       // the only sure way to unload it
     }
     notice.addEventListener('click', e => { if (e.target.dataset.choice) decide(e.target.dataset.choice); });
     document.getElementById('trackChange').addEventListener('click', () => { notice.hidden = false; document.body.classList.add('has-notice'); notice.querySelector('button').focus(); });
