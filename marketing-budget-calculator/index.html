@@ -6,7 +6,7 @@
     <title>Free Marketing Budget Calculator India (₹) — Joyal Vincent Kuriakose</title>
     <meta name="description" content="See how much to spend on marketing each month, how many customers it can bring, and if you make money. Free calculator in ₹ for Indian businesses.">
     <meta property="og:title" content="Will your marketing budget make money?">
-    <meta property="og:description" content="Put in your bill value and profit. See the budget, the customers and the break-even point in ₹.">
+    <meta property="og:description" content="Answer 5 easy questions. See what to fix first, how much to spend and if you will make money.">
     <meta property="og:type" content="website">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,85 +30,107 @@
 
     <div class="page-wrapper" id="tool">
         <div class="hero-section">
-            <h1>Marketing budget calculator</h1>
-            <p>See how much to spend each month, how many customers it can bring, and whether you make money.</p>
+            <h1>Free advice to get more customers</h1>
+            <p>Answer 5 easy questions about your business. See what to fix first, how much to spend on ads, and if you will make money. Come back each month to check your results.</p>
         </div>
 
-        <main class="tool-layout">
+        <main class="tool-main">
+            <div class="tool-layout">
             <form id="calculatorForm" class="tool-card tool-form" novalidate>
                 <div class="welcome" id="welcome" hidden>
                     <h2>Welcome back</h2>
                     <p id="welcomeText"></p>
                     <button type="button" class="primary-cta-btn" id="welcomeBtn">Check my results</button>
+                    <button type="button" class="plain-btn" id="welcomeNo" data-no-ads hidden>I did not run ads</button>
                 </div>
                 <fieldset class="form-section">
-                    <legend class="section-label">1. Your business</legend>
-                    <p class="hint">Pick one to load example numbers. Then change them to your own.</p>
+                    <legend class="section-label">1. What is your business?</legend>
                     <div class="pill-options" id="businessTypePills"></div>
-                    <div class="fields">
-                        <div class="field" data-field="sales" data-unit="₹" data-label="Sales in a month"></div>
-                        <div class="field" data-field="bill" data-unit="₹" data-label="Average bill per customer" data-hint="What one customer pays in one visit or order, not in a year. To find it: sales in a month ÷ number of bills."></div>
-                        <div class="field" data-field="margin" data-suffix="%" data-label="Profit from each bill" data-hint="What is left after product, material, shipping and commission. Do not take out rent and salaries."></div>
-                        <div class="field" data-field="visits" data-suffix="times" data-label="How often one customer buys in a year" data-hint="Put 1 if they buy only once."></div>
-                    </div>
                 </fieldset>
+                <p class="hint" id="restHint">Tap one. Then 4 short questions open here.</p>
+                <div id="rest" hidden>
+                <div class="easy">
+                    <div class="field" data-field="bill" data-unit="₹" data-label="2. How much does one customer pay in one visit?" data-hint="One time only. Not for the whole year."></div>
+                    <div class="field" data-field="goal" data-label="3. How many new customers do you want in a month?"></div>
+                    <div class="field" data-field="max" data-unit="₹" data-label="4. What is the most you can spend in a month?"></div>
+                </div>
 
                 <fieldset class="form-section">
-                    <legend class="section-label">2. Your goal</legend>
-                    <div class="fields">
-                        <div class="field" data-field="goal" data-label="New customers you want in a month"></div>
-                        <div class="field" data-field="max" data-unit="₹" data-label="Most you can spend in a month" data-hint="Everything together: ads, videos and agency."></div>
-                        <div class="field" data-field="fee" data-unit="₹" data-label="Agency, video and design cost in a month" data-hint="Put 0 if you do it yourself."></div>
-                    </div>
+                    <legend class="section-label">5. What is your biggest problem now?</legend>
+                    <div class="problem-options" id="problemPills"></div>
+                    <div class="problem-help" id="problemHelp" aria-live="polite" hidden></div>
                 </fieldset>
 
-                <fieldset class="form-section">
-                    <legend class="section-label">3. Your ads</legend>
-                    <div class="switch" role="radiogroup" aria-label="Ad numbers">
-                        <label><input type="radio" name="own" value="no" checked><span>I have not run ads</span></label>
-                        <label><input type="radio" name="own" value="yes"><span>I ran ads last month</span></label>
+                <details class="more" id="more">
+                    <summary>Make the answer more exact (optional)</summary>
+                    <div class="more-body">
+                        <p class="hint">We filled these with guesses for your type of business. Change the ones you know.</p>
+                        <div class="field" data-field="margin" data-unit="₹" data-label="When you sell for ₹100, how much do you keep?" data-hint="After GST, products, materials, delivery and commission. Before rent and salaries."></div>
+                        <div class="field" data-field="visits" data-suffix="times" data-label="How many times does a new customer buy in a year?" data-hint="Take the average. Many people come only once. Put 1 if nobody comes back."></div>
+                        <div class="field" data-field="fee" data-unit="₹" data-label="What do you pay for videos or an agency in a month?" data-hint="Put 0 if you do it yourself."></div>
+                        <div class="field" data-field="sales" data-unit="₹" data-label="Your total sales in a month"></div>
+                        <div class="switch" role="radiogroup" aria-label="Did you run ads last month?">
+                            <label><input type="radio" name="own" value="no" checked><span>I did not run ads last month</span></label>
+                            <label><input type="radio" name="own" value="yes"><span>I ran ads last month</span></label>
+                        </div>
+                        <div class="easy" id="guessFields">
+                            <div class="field" data-field="cpl" data-unit="₹" data-label="Ad cost to get one message" data-hint="This is a guess. It changes by town and offer."></div>
+                            <div class="field" data-field="close" data-label="Out of 100 people who message, how many buy?"></div>
+                        </div>
+                        <div class="easy" id="ownFields" hidden>
+                            <div class="field" data-field="pastSpend" data-unit="₹" data-label="Money spent on ads last month" data-hint="See it in Ads Manager. Do not add GST."></div>
+                            <div class="field" data-field="pastLeads" data-label="How many people messaged or called?"></div>
+                            <div class="field" data-field="pastCustomers" data-label="How many of them bought?"></div>
+                        </div>
+                        <label class="check" id="gstBox"><input type="checkbox" id="claimGst"><span>I get back the GST on my ad bills. Leave this empty if you are not sure.</span></label>
                     </div>
-                    <div class="fields" id="guessFields">
-                        <div class="field" data-field="cpl" data-unit="₹" data-label="Cost of one enquiry" data-hint="A starting guess. Real costs change a lot by town, offer and season."></div>
-                        <div class="field" data-field="close" data-label="Out of 100 enquiries, how many buy?"></div>
-                    </div>
-                    <div class="fields" id="ownFields" hidden>
-                        <div class="field" data-field="pastSpend" data-unit="₹" data-label="Ad spend last month" data-hint="The amount shown in Ads Manager, before GST."></div>
-                        <div class="field" data-field="pastLeads" data-label="Enquiries you got"></div>
-                        <div class="field" data-field="pastCustomers" data-label="How many of them bought"></div>
-                    </div>
-                    <label class="check"><input type="checkbox" id="claimGst"><span>I claim back the GST on my ad bills. If not ticked, 18% GST is added to the ad cost.</span></label>
-                </fieldset>
-                <p class="hint">Your numbers are saved on this device. Come back after a month of ads, choose "I ran ads last month" and check the plan again. <button type="button" class="link-btn" id="clearBtn">Clear my numbers</button></p>
+                </details>
+                <p class="hint">Your numbers are saved on this device. <button type="button" class="link-btn" id="clearBtn">Clear my numbers</button></p>
+                </div>
             </form>
 
             <section class="tool-card result" id="result" aria-label="Your result">
                 <div class="print-head"><strong>Marketing budget plan</strong> <span id="printDate"></span><br>Questions? Joyal Vincent Kuriakose, +91 89215 37818, joyalvincent.com</div>
                 <div class="result" id="resultBody"></div>
+            </section>
+
+            </div>
+
+            <section class="tool-card result next" id="next" aria-label="Your plan" hidden>
+                <div class="result" id="next-left">
+                <div id="months"></div>
+                <div id="monthPlan" tabindex="-1" hidden></div>
+                <details class="more" id="advice">
+                    <summary id="adviceTitle">More advice for your business</summary>
+                    <div class="more-body" id="adviceBody"></div>
+                </details>
+                </div>
                 <div id="contact">
                     <div class="plan-actions">
                         <button type="button" class="plain-btn" id="pdfBtn">Save as PDF</button>
                         <button type="button" class="plain-btn" id="copyBtn">Copy this plan</button>
                     </div>
                     <div class="cta-box">
-                        <h3>Get a free call or a reminder</h3>
-                        <p>Joyal will look at your numbers and tell you what to change first. Or get a WhatsApp reminder in 30 days to check how your ads did.</p>
+                        <h3 id="ctaTitle" tabindex="-1">Get your first-month plan, free</h3>
+                        <p id="ctaText">See what to do each week. It opens on this page after you send the form.</p>
                         <form id="callForm" novalidate>
                             <label for="callName">Your name</label>
                             <input id="callName" name="name" autocomplete="name" maxlength="60">
                             <label for="callMobile">Mobile number</label>
                             <input id="callMobile" name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20">
                             <label for="callWants">What do you want?</label>
-                            <select id="callWants"><option value="call">A free call about this plan</option><option value="reminder">A WhatsApp reminder in 30 days</option><option value="both">Both</option></select>
+                            <select id="callWants"><option value="call">A free call about this plan</option><option value="reminder">A WhatsApp reminder in 30 days</option><option value="both">Both</option><option value="plan">Only the plan</option></select>
                             <label for="callAds">Are you running ads now?</label>
                             <select id="callAds"><option value="">Choose one</option><option>Yes</option><option>No</option><option>Stopped</option></select>
                             <div id="timeBox" class="time-box">
                             <label for="callTime">Best time to call</label>
                             <select id="callTime"><option>Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select>
                             </div>
+                            <label for="callAsk">Your question for Joyal (optional)</label>
+                            <textarea id="callAsk" rows="3" maxlength="400" placeholder="Example: Should I give a discount for Onam?"></textarea>
                             <div class="trap" aria-hidden="true"><label for="callSite">Leave this empty</label><input id="callSite" tabindex="-1" autocomplete="off"></div>
-                            <label class="check"><input type="checkbox" id="callOk"><span>Joyal can call or WhatsApp me about this plan and send what I asked for. Send my name, number and the plan above.</span></label>
-                            <button type="submit" class="primary-cta-btn" id="callBtn">Send my request</button>
+                            <label class="check"><input type="checkbox" id="callOk"><span>Joyal can call or WhatsApp me about this plan. Send him my name, number and the answers above.</span></label>
+                            <button type="submit" class="primary-cta-btn" id="callBtn">Show my plan</button>
                             <p class="call-note" id="callNote" role="status"></p>
                         </form>
                         <p id="callDone" class="call-done" tabindex="-1" hidden></p>
@@ -119,21 +141,24 @@
         </main>
 
         <section class="text-section">
-            <h2>Example: a salon with ₹3 lakh in monthly sales</h2>
-            <p>The average bill is ₹1,200 and ₹720 of that is profit. A customer comes back 4 times a year. The owner wants 25 new customers a month and pays ₹5,000 for videos.</p>
-            <p>If one enquiry costs ₹120 and 25 out of 100 enquiries book, the owner needs about ₹19,160 a month. Each new customer costs ₹766. That is ₹46 more than the first bill earns, so the salon makes its money on the second visit.</p>
-            <p>So this owner should ask for the next booking before the customer leaves. Without repeat visits, the same budget loses money.</p>
+            <h2>Example: a salon</h2>
+            <p>A customer pays ₹1,000 in one visit. The salon keeps ₹550 of that. Some never come back and some come often, so a new customer comes 2.2 times a year on average. The owner wants 25 new customers a month and pays ₹5,000 for videos.</p>
+            <p>The owner needs about ₹19,750 a month. That is ₹790 for each new customer. The first visit gives back only ₹550, so the salon makes money only if enough customers come back.</p>
         </section>
 
         <section class="text-section">
-            <h2>How the numbers are worked out</h2>
-            <ul>
-                <li><strong>Ad cost of one customer:</strong> cost of one enquiry, plus GST if you cannot claim it, divided by the share of enquiries that buy.</li>
-                <li><strong>Budget:</strong> that cost × the customers you want, plus your agency and video cost. It never goes above the most you can spend.</li>
-                <li><strong>Makes money or not:</strong> the cost of one customer against the profit from that customer, on the first bill and over a year.</li>
-                <li><strong>Number of ad channels:</strong> one if you expect under 30 enquiries a month, two if under 100, then three. This is a working rule, so you can tell which one works.</li>
-            </ul>
-            <p>The loaded numbers are examples and not a promise of results. Use your own numbers as soon as you have one month of ads. Ask your accountant about GST.</p>
+            <details class="more">
+                <summary>How we work out the numbers</summary>
+                <div class="more-body">
+                    <ul>
+                        <li><strong>Cost of one customer:</strong> the ad cost of one message, plus 18% GST, divided by the share of people who buy.</li>
+                        <li><strong>Budget:</strong> that cost × the customers you want, plus what you pay for videos or an agency. It never goes above the most you can spend.</li>
+                        <li><strong>Will you make money:</strong> the cost of one customer against the profit from that customer.</li>
+                        <li><strong>How many kinds of ads:</strong> one if you expect under 30 messages a month, two if under 100, then three.</li>
+                    </ul>
+                </div>
+            </details>
+            <p>The numbers are guesses to help you start. They are not a promise.</p>
         </section>
 
         <section class="text-section">
@@ -162,13 +187,14 @@
     <a href="#result" class="result-bar" id="resultBar"><span id="barText"></span><strong>See result</strong></a>
 
     <div class="notice" id="trackNotice" role="region" aria-label="Tracking choice" hidden>
-        <p>We count visits with Google Analytics. If you tap OK, you may also see Joyal's ads on Instagram and Facebook.</p>
+        <p>We count visits and the choices people tap, without names, using Google Analytics. If you tap OK, you may also see Joyal's ads on Instagram and Facebook.</p>
         <div><button type="button" data-choice="no">No thanks</button><button type="button" data-choice="yes">OK</button></div>
     </div>
 
     <script src="track.js"></script>
     <script src="contact.js"></script>
     <script src="calc.js"></script>
+    <script src="plans.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

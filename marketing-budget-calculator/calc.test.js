@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const { PRESETS, calculate, compare, score } = require('./calc.js');
 const near = (a, b, e = 0.5) => assert.ok(Math.abs(a - b) <= e, `${a} is not near ${b}`);
-const salon = over => Object.assign({}, PRESETS.salon, { own: false, claimGst: false }, over);
+const salon = over => Object.assign({}, { sales: 300000, bill: 1200, margin: 60, visits: 4, goal: 25, max: 25000, fee: 5000, cpl: 120, close: 25 }, { own: false, claimGst: false }, over);
 
 test('salon example, worked out by hand', () => {
     const r = calculate(salon());
@@ -47,6 +47,10 @@ test('zero past customers does not divide by zero', () => assert.equal(calculate
 test('bad input is refused', () => {
     for (const bad of [{ sales: -50000 }, { sales: NaN }, { margin: 0 }, { margin: 120 }, { close: 0 }, { visits: 0 }, { own: true, pastSpend: 1, pastLeads: 2, pastCustomers: 3 }])
         assert.equal(calculate(salon(bad)).ok, false, JSON.stringify(bad));
+});
+test('examples agree with each other: not capped, and the budgets are not all the same', () => {
+    const totals = Object.values(PRESETS).map(p => { const r = calculate(Object.assign({}, p, { own: false, claimGst: false })); assert.equal(r.capped, false, p.name); return Math.round(r.total); });
+    assert.equal(new Set(totals).size, totals.length, totals.join());
 });
 test('every example works, with shares adding to 100%', () => {
     for (const [k, p] of Object.entries(PRESETS)) {

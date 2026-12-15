@@ -12,73 +12,79 @@
 })(typeof self !== 'undefined' ? self : this, function () {
     const GST = 0.18;
 
-    // Example numbers for each business. They are starting guesses, not promises.
+    // Example numbers for each business, checked against Indian sources in December 2026.
+    // They are starting guesses, not promises. visits is the average for ALL new customers,
+    // and many never come back. noItc: these usually cannot claim the GST on ad bills.
+    const KNOWN = ['Ads to people who already know you', 'Show an offer to people who messaged you, visited your page or watched your videos.'];
+    const META = 'Instagram and Facebook ads to WhatsApp';
     const PRESETS = {
         salon: {
-            name: 'Salon, clinic or gym',
-            sales: 300000, bill: 1200, margin: 60, visits: 4, goal: 25, max: 25000, fee: 5000,
-            cpl: 120, close: 25,
-            channels: [
-                ['Instagram and Facebook ads to WhatsApp', 'Show real results and one clear offer, only to people near you.'],
-                ['Google Search ads', 'For people already searching "near me".'],
-                ['Ads to people who already know you', 'Show an offer to people who messaged you, visited your page or watched your videos.']
-            ],
-            free: ['Complete your Google Business Profile and add new photos every week. It is free.', 'Ask every happy customer for a Google review the same day.', 'Message customers who have not visited in 60 days.']
+            name: 'Salon or beauty parlour', one: 'in one visit', noItc: true,
+            sales: 300000, bill: 1000, margin: 55, visits: 2.2, goal: 25, max: 25000, fee: 5000, cpl: 100, close: 20,
+            channels: [[META, 'Show real results and one clear offer, only to people near you.'], ['Google Search ads', 'For people already searching "near me".'], KNOWN],
+            free: ['Complete your Google Business Profile and add new photos every week. It is free.', 'Ask every customer for a Google review the same day.', 'Message customers who have not visited in 60 days.']
+        },
+        clinic: {
+            name: 'Dental or skin clinic', one: 'in one visit', noItc: true,
+            rule: 'Doctors have advertising rules. Do not promise a cure or use patient photos to sell. Check with your medical or dental council first.',
+            sales: 500000, bill: 2500, margin: 60, visits: 2, goal: 12, max: 40000, fee: 5000, cpl: 250, close: 12,
+            channels: [['Google Search ads', 'For people already looking for a clinic near them.'], [META, 'Explain one common problem in simple words. Let people ask for an appointment.'], KNOWN],
+            free: ['Complete your Google Business Profile with correct timings and phone number. It is free.', 'Call every new enquiry the same day and fix a time.', 'Remind patients one day before their visit.']
+        },
+        gym: {
+            name: 'Gym or fitness studio', one: 'when they join (example: 3 months)', noItc: true,
+            sales: 300000, bill: 3500, margin: 75, visits: 1.6, goal: 15, max: 35000, fee: 5000, cpl: 150, close: 10,
+            channels: [[META, 'Offer one free trial day, only to people within a few kilometres.'], ['Google Search ads', 'For people searching "gym near me".'], KNOWN],
+            free: ['Complete your Google Business Profile with photos, timings and fees. It is free.', 'Call every trial member the next day.', 'Message members 10 days before their plan ends.']
+        },
+        food: {
+            name: 'Restaurant, cafe or bakery', one: 'on one bill', noItc: true,
+            sales: 600000, bill: 700, margin: 55, visits: 3, goal: 50, max: 20000, fee: 5000, cpl: 60, close: 30,
+            channels: [[META, 'Show one famous dish with the price, only to people who can reach you.'], ['Google Maps and Search ads', 'For people searching for food near them.'], KNOWN],
+            free: ['Complete your Google Business Profile with your menu, prices and food photos. It is free.', 'Put a review QR code on every table and bill.', 'Send one weekend offer to customers who agreed to get messages.']
         },
         shop: {
-            name: 'Local shop or showroom',
-            sales: 800000, bill: 1800, margin: 30, visits: 2, goal: 30, max: 30000, fee: 5000,
-            cpl: 80, close: 20,
-            channels: [
-                ['Instagram and Facebook ads to WhatsApp', 'Show the product and the price, only to people who can reach your shop.'],
-                ['Google Search ads', 'For people searching for the product in your town.'],
-                ['Ads to people who already know you', 'Show an offer to people who messaged you, visited your page or watched your videos.']
-            ],
+            name: 'Clothing or local shop', one: 'in one visit',
+            sales: 800000, bill: 1500, margin: 33, visits: 1.8, goal: 40, max: 30000, fee: 5000, cpl: 70, close: 20,
+            channels: [[META, 'Show the product and the price, only to people who can reach your shop.'], ['Google Search ads', 'For people searching for the product in your town.'], KNOWN],
             free: ['Complete your Google Business Profile and add your products. It is free.', 'Put your items in the WhatsApp Business catalogue.', 'Save every buyer\'s number, with their permission, and tell them about new stock.']
         },
         stay: {
-            name: 'Homestay or resort',
-            sales: 250000, bill: 6000, margin: 50, visits: 1, goal: 12, max: 25000, fee: 5000,
-            cpl: 100, close: 10,
-            channels: [
-                ['Instagram and Facebook ads to WhatsApp', 'Show the room, the view and the price. Target the cities your guests come from.'],
-                ['Google Search ads', 'For people searching for a stay in your area.'],
-                ['Ads to people who already know you', 'Show an offer to people who messaged you, visited your page or watched your videos.']
-            ],
+            name: 'Homestay or resort', one: 'for one stay',
+            sales: 250000, bill: 8000, margin: 60, visits: 1, goal: 12, max: 30000, fee: 5000, cpl: 100, close: 8,
+            channels: [[META, 'Show the room, the view and the price. Target the cities your guests come from.'], ['Google Search ads', 'For people searching for a stay in your area.'], KNOWN],
             free: ['Complete your Google Business Profile with room photos and a direct phone number. It is free.', 'Ask every guest for a Google review at checkout.', 'Offer past guests a direct booking price on WhatsApp.']
         },
         project: {
-            name: 'Interiors, builder or big project',
-            sales: 1500000, bill: 400000, margin: 22, visits: 1, goal: 2, max: 50000, fee: 10000,
-            cpl: 350, close: 3,
-            channels: [
-                ['Instagram and Facebook lead ads', 'Show finished work. Ask for budget and place in the form to filter enquiries.'],
-                ['Google Search ads', 'For people searching for your service in your district.'],
-                ['Ads to people who already know you', 'Show an offer to people who messaged you, visited your page or watched your videos.']
-            ],
+            name: 'Home interiors', one: 'for one project', big: true,
+            sales: 1500000, bill: 600000, margin: 20, visits: 1, goal: 2, max: 60000, fee: 10000, cpl: 300, close: 2,
+            channels: [['Instagram and Facebook lead ads', 'Show finished work. Ask for budget and place in the form, so you call the right people.'], ['Google Search ads', 'For people searching for your service in your district.'], KNOWN],
             free: ['Call every enquiry the same day. Slow calls waste the ad money.', 'Add finished projects to your Google Business Profile. It is free.', 'Ask past clients for one referral each.']
         },
+        estate: {
+            name: 'Builder or real estate', one: 'for one flat or villa', big: true,
+            rule: 'Most projects need a RERA number before you advertise. Show the number in every ad.',
+            sales: 10000000, bill: 5000000, margin: 12, visits: 1, goal: 1, max: 100000, fee: 15000, cpl: 500, close: 1,
+            channels: [['Instagram and Facebook lead ads', 'Show the place, the price and the size. Ask for budget in the form.'], ['Google Search ads', 'For people searching for flats, villas or plots in your area.'], KNOWN],
+            free: ['Call every enquiry within a few minutes. Fix a site visit on that call.', 'Ask every past buyer for one referral.', 'Post one video of the site every week.']
+        },
         online: {
-            name: 'Online store',
-            sales: 500000, bill: 1200, margin: 45, visits: 1.5, goal: 60, max: 60000, fee: 10000,
-            cpl: 500, close: 75,
-            channels: [
-                ['Instagram and Facebook sales ads', 'Test three videos of one best-selling product first.'],
-                ['Google Shopping ads', 'For people searching for the product by name.'],
-                ['Ads to people who already know you', 'Show an offer to people who messaged you, visited your page or watched your videos.']
-            ],
-            free: ['Confirm every cash on delivery order on WhatsApp before you ship.', 'Give a small benefit for paying online.', 'Message people who left items in the cart.']
+            name: 'Online store', one: 'for one order',
+            sales: 500000, bill: 1300, margin: 40, visits: 1.3, goal: 60, max: 60000, fee: 10000, cpl: 450, close: 75,
+            channels: [['Instagram and Facebook sales ads', 'Test three videos of one best-selling product first.'], ['Google Shopping ads', 'For people searching for the product by name.'], KNOWN],
+            free: ['Confirm every cash on delivery order on WhatsApp before you ship.', 'Give a small benefit for paying online.', 'Message people who left items in the cart, if they agreed to get messages.']
+        },
+        coach: {
+            name: 'Tuition or coaching centre', one: 'for one admission',
+            sales: 300000, bill: 12000, margin: 60, visits: 1, goal: 6, max: 45000, fee: 5000, cpl: 200, close: 4,
+            channels: [[META, 'Invite parents to one free demo class, only in your area.'], ['Google Search ads', 'For parents searching for classes near them.'], KNOWN],
+            free: ['Hold one free demo class every month.', 'Ask each parent to tell one friend.', 'Call every enquiry the same day.']
         },
         service: {
-            name: 'Services, coaching or B2B',
-            sales: 400000, bill: 25000, margin: 60, visits: 1, goal: 4, max: 40000, fee: 10000,
-            cpl: 300, close: 8,
-            channels: [
-                ['Google Search ads', 'For people already looking for your service.'],
-                ['Instagram, Facebook or LinkedIn ads', 'Pick the one place where your buyers spend time.'],
-                ['Ads to people who already know you', 'Show an offer to people who messaged you, visited your page or watched your videos.']
-            ],
-            free: ['Ask your last five clients for a referral.', 'Post one real client result every week.', 'Follow up every old enquiry once.']
+            name: 'Consultant or B2B service', one: 'for one job',
+            sales: 400000, bill: 25000, margin: 60, visits: 1, goal: 4, max: 45000, fee: 10000, cpl: 300, close: 5,
+            channels: [['Google Search ads', 'For people already looking for your service.'], ['Instagram, Facebook or LinkedIn ads', 'Pick the one place where your buyers spend time.'], KNOWN],
+            free: ['Ask your last five clients for a referral.', 'Post one real client result every week, with permission.', 'Follow up every old enquiry once.']
         }
     };
 

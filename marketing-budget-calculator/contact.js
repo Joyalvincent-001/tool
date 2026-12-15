@@ -14,8 +14,9 @@
         const n = String(v).replace(/\D/g, '').replace(/^(0091|91|0)(?=\d{10}$)/, '');
         return /^[6-9]\d{9}$/.test(n) && !/^(\d)\1{9}$/.test(n) ? n : '';
     }
-    const WANTS = { call: 'a call', reminder: 'a reminder in 30 days', both: 'a call and a reminder in 30 days' };
-    const showTime = () => { $('timeBox').hidden = $('callWants').value === 'reminder'; };
+    const WANTS = { call: 'a call', reminder: 'a reminder in 30 days', both: 'a call and a reminder in 30 days', plan: 'my first-month plan' };
+    const WITH_CALL = ['call', 'both'], WITH_REMINDER = ['reminder', 'both'];
+    const showTime = () => { $('timeBox').hidden = !WITH_CALL.includes($('callWants').value); };
     $('callWants').addEventListener('change', showTime);
     window.Contact = {
         cleanMobile,
@@ -27,6 +28,7 @@
     };
     if (!LEAD_URL) btn.textContent = 'Ask for a call on WhatsApp';
 
+    const unlock = () => document.dispatchEvent(new Event('plan-unlocked'));
     function say(text, bad) { note.textContent = text; note.className = bad ? 'call-note bad' : 'call-note'; }
 
     form.addEventListener('focusin', () => window.track('callback_started'), { once: true });
@@ -46,13 +48,15 @@
         if (!$('callOk').checked) { $('callOk').focus(); return say('Tick the box so Joyal can contact you.', true); }
 
         const wants = Object.hasOwn(WANTS, $('callWants').value) ? $('callWants').value : 'call';
-        const time = wants === 'reminder' ? '' : $('callTime').value;
+        const time = WITH_CALL.includes(wants) ? $('callTime').value : '';
+        const ask = $('callAsk').value.trim(), planText = (ask ? `Question: ${ask}\n\n` : '') + plan.text;
         const lead = window.BudgetCalc.score({ sales: plan.sales, total: plan.total, status: plan.status, adsNow, wants });
         const remindOn = new Date(Date.now() + 30 * 864e5).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' });
-        const message = `Hi Joyal, I would like ${WANTS[wants]} about my marketing plan.\nName: ${name}\nMobile: ${mobile}\nRunning ads now: ${adsNow}${time ? `\nBest time: ${time}` : ''}\n\n${plan.text}`;
+        const message = `Hi Joyal, I would like ${WANTS[wants]} about my marketing plan.\nName: ${name}\nMobile: ${mobile}\nRunning ads now: ${adsNow}${time ? `\nBest time: ${time}` : ''}\n\n${planText}`;
         if (!LEAD_URL) {
             window.track('whatsapp_click', { business: plan.type, from: 'callback' });
             openChat(message);
+            unlock();
             return say('WhatsApp is open. Press send there to finish.');
         }
 
@@ -62,18 +66,18 @@
             const res = await fetch(LEAD_URL, {
                 method: 'POST', signal: stop.signal,
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // plain text, as Apps Script needs
-                body: JSON.stringify({ name, mobile, time, wants, adsNow, score: lead.text, business: plan.business, result: plan.result, plan: plan.text, consent: true, website: $('callSite').value })
+                body: JSON.stringify({ name, mobile, time, wants, adsNow, score: lead.text, business: plan.business, result: plan.result, plan: planText, problem: plan.problem, consent: true, website: $('callSite').value })
             });
             const out = await res.json();
             if (!out.ok) throw new Error(out.error);
             form.hidden = true;
             $('callDone').hidden = false;
-            $('callDone').textContent = `Thank you, ${name}. ` + [
-                wants !== 'reminder' ? `Joyal will call ${mobile}. Best time: ${time.toLowerCase()}.` : '',
-                wants !== 'call' ? `You will get a WhatsApp reminder around ${remindOn} to check your results here.` : ''
+            $('callDone').textContent = `Thank you, ${name}. Your plan is open on this page. ` + [
+                WITH_CALL.includes(wants) ? `Joyal will call ${mobile}. Best time: ${time.toLowerCase()}.` : '',
+                WITH_REMINDER.includes(wants) ? `You will get a WhatsApp reminder around ${remindOn} to check your results here.` : ''
             ].join(' ').trim();
-            $('callDone').focus();
-            window.track('callback_sent', { business: plan.type, wants, score: lead.label });
+            unlock();
+            window.track('callback_sent', { business: plan.type, wants, problem: plan.problemKey, score: lead.label });
         } catch {
             window.track('callback_failed');
             note.className = 'call-note bad';
@@ -81,9 +85,10 @@
             const b = Object.assign(document.createElement('button'), { type: 'button', className: 'link-btn', textContent: 'Send it on WhatsApp' });
             b.addEventListener('click', () => openChat(message));
             note.append(b);
+            unlock();                              // our problem, so the visitor still gets the plan
         } finally {
             clearTimeout(timer);
-            sending = false; btn.disabled = false; btn.textContent = 'Send my request';
+            sending = false; btn.disabled = false; if (btn.textContent === 'Sending...') btn.textContent = 'Show my plan';
         }
     });
 })();
