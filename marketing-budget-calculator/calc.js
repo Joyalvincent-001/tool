@@ -175,5 +175,45 @@
         });
     }
 
-    return { PRESETS, GST, check, calculate, shares };
+    // Monthly check-in: last month's real ad numbers against the saved plan.
+    // plan: { cpl, close, tax } from the plan made earlier. actual: { spend, leads, customers }.
+    const WORSE = 1.15;   // more than 15% off the plan counts as a real gap
+    function compare(plan, actual) {
+        const ok = v => Number.isFinite(v) && v > 0;
+        if (!plan || !ok(plan.cpl) || !ok(plan.close) || !ok(plan.tax) || !actual || !ok(actual.spend) || !ok(actual.leads)
+            || !Number.isFinite(actual.customers) || actual.customers < 0 || actual.customers > actual.leads) return null;
+        const cpl = actual.spend / actual.leads, close = actual.customers / actual.leads;
+        const planPerCustomer = plan.cpl * plan.tax / plan.close;
+        const perCustomer = actual.customers ? actual.spend * plan.tax / actual.customers : Infinity;
+        const cplWorse = cpl > plan.cpl * WORSE, closeWorse = close * WORSE < plan.close;
+        let key = 'onplan';
+        if (!actual.customers) key = 'nosales';
+        else if (cplWorse && closeWorse) key = 'both';
+        else if (cplWorse) key = 'cpl';
+        else if (closeWorse) key = 'close';
+        else if (perCustomer * WORSE < planPerCustomer) key = 'better';
+        return { key, cpl, close, perCustomer, planPerCustomer, cplWorse, closeWorse };
+    }
+
+    // Lead score for the follow-up sheet: who to call first.
+    // lead: { sales, total, status, adsNow: 'Yes' | 'No' | 'Stopped', wants: 'call' | 'reminder' | 'both' }
+    function score(lead) {
+        let points = 0;
+        const why = [];
+        const sales = Number(lead.sales) || 0, total = Number(lead.total) || 0;
+        if (sales >= 1e6) { points += 3; why.push('sales ₹10 lakh+'); }
+        else if (sales >= 3e5) { points += 2; why.push('sales ₹3 lakh+'); }
+        else if (sales >= 1e5) points += 1;
+        if (total >= 15000) { points += 2; why.push('budget ₹15k+'); }
+        else if (total >= 5000) points += 1;
+        if (lead.adsNow === 'Yes') { points += 2; why.push('running ads'); }
+        else if (lead.adsNow === 'Stopped') { points += 2; why.push('stopped ads'); }
+        if (lead.status === 'loss' || lead.status === 'nosales') { points += 1; why.push('plan loses money'); }
+        else if (lead.status === 'repeat') points += 1;
+        if (lead.wants === 'call' || lead.wants === 'both') { points += 1; why.push('wants a call'); }
+        const label = points >= 7 ? 'Hot' : points >= 4 ? 'Warm' : 'Cold';
+        return { label, points, text: why.length ? `${label}: ${why.join(', ')}` : label };
+    }
+
+    return { PRESETS, GST, check, calculate, shares, compare, score };
 });

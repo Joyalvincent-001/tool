@@ -1,10 +1,12 @@
 /* Page code for the marketing budget calculator. The maths is in calc.js. */
 (function () {
-    const { PRESETS, calculate } = window.BudgetCalc;
+    const { PRESETS, calculate, compare } = window.BudgetCalc;
+    const PLAN = 'jv-budget-plan-v1', DAY = 864e5, CHECK_AFTER = 21;   // days before we ask how the ads went
     const SAVE = 'jv-budget-v1', FIELDS = ['sales', 'bill', 'margin', 'visits', 'goal', 'max', 'fee', 'cpl', 'close', 'pastSpend', 'pastLeads', 'pastCustomers'];
     const $ = id => document.getElementById(id);
     const form = $('calculatorForm'), result = $('result'), body = $('resultBody');
-    let type = 'salon', planText = '', used = false;
+    let type = 'salon', planText = '', used = false, plan = null, checkinSeen = false, last = null;
+    const when = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
     const rs = n => {
         const a = Math.abs(n), sign = n < 0 && Math.round(a) > 0 ? '-₹' : '₹';
@@ -160,6 +162,52 @@
             <h3>Free work to do first</h3>${list(p.free)}`, summary(r)];
     }
 
+    // The plan someone makes before running ads is kept, so next month we can compare
+    function keepPlan(r) {          // only after the visitor changes something, never on page load
+        if (!r || !r.ok || r.input.own || !r.customers) return;
+        plan = { date: Date.now(), type, cpl: r.cpl, close: r.close, tax: r.tax };
+        try { localStorage.setItem(PLAN, JSON.stringify(plan)); } catch {}
+    }
+    function loadPlan() {
+        try {
+            const p = JSON.parse(localStorage.getItem(PLAN));
+            if (p && Object.hasOwn(PRESETS, p.type) && Number.isFinite(p.date) && p.date <= Date.now() + DAY) plan = p;
+        } catch {}
+    }
+
+    const ADVICE = {
+        onplan: ['good', 'Your ads did what the plan said', 'Keep the same budget for one more month, then raise it a little.'],
+        better: ['good', 'Your ads did better than the plan', 'You can raise the budget slowly, about 20% a week, while each customer still costs less than they earn you.'],
+        cpl: ['warn', 'Enquiries cost more than planned', 'Try a new video or a clearer offer, and check that the ads only reach people who can come to you.'],
+        close: ['warn', 'Too few enquiries turned into customers', 'Reply within a few minutes, share the price early and follow up once. The ads are not the problem.'],
+        both: ['bad', 'Enquiries cost more and fewer people bought', 'Fix the follow-up first, then try a new ad. Do not raise the budget yet.'],
+        nosales: ['bad', 'Nobody bought from the ads', 'Check how fast you replied and what the ad promised before you spend more.']
+    };
+    function checkin(r) {
+        if (!r.input.own || !plan || plan.type !== type) return null;
+        const c = compare(plan, { spend: r.input.pastSpend, leads: r.input.pastLeads, customers: r.input.pastCustomers });
+        if (!c) return null;
+        const [tone, title, tip] = ADVICE[c.key], one = type === 'online' ? 'order' : 'enquiry';
+        const row = (label, p, now, worse) => `<tr><th scope="row">${label}</th><td>${p}</td><td class="${worse ? 'neg' : 'pos'}">${now}</td></tr>`;
+        const html = `
+            <div class="checkin">
+                <h3>Last month against your plan from ${when(plan.date)}</h3>
+                <div class="table-wrap"><table>
+                    <thead><tr><th scope="col"></th><th scope="col">Plan</th><th scope="col">Real</th></tr></thead>
+                    <tbody>
+                        ${row(`Cost of one ${one}`, rs(plan.cpl), rs(c.cpl), c.cplWorse)}
+                        ${row(`Out of 100 ${type === 'online' ? 'orders, paid' : 'enquiries, bought'}`, num(plan.close * 100), num(c.close * 100), c.closeWorse)}
+                        ${row('Ad cost of one customer', rs(c.planPerCustomer), c.perCustomer === Infinity ? 'No sale' : rs(c.perCustomer), c.perCustomer > c.planPerCustomer * 1.15)}
+                    </tbody>
+                </table></div>
+                <div class="verdict ${tone}"><h3>${title}</h3><p>${tip}</p></div>
+                <p class="hint">The plan below now uses your real numbers.</p>
+            </div>`;
+        const text = `Last month against my plan from ${when(plan.date)}: one ${one} cost ${rs(c.cpl)} (plan ${rs(plan.cpl)}), ${num(c.close * 100)} out of 100 bought (plan ${num(plan.close * 100)}). ${title}.`;
+        if (!checkinSeen) { checkinSeen = true; window.track('checkin_done', { business: type, result: c.key }); }
+        return { html, text, key: c.key };
+    }
+
     function render() {
         const r = calculate(read());
         document.querySelectorAll('.field').forEach(el => {
@@ -175,13 +223,16 @@
             window.Contact.setPlan(null);
             return;
         }
-        const [html, text] = draw(r);
+        let [html, text] = draw(r);
+        const check = checkin(r);
+        if (check) { html = check.html + html; text = text + '\n' + check.text; }
+        last = r;
         const heading = r.customers ? [rs(r.total), verdict(r)[1]] : ['', r.status === 'nosales' ? 'Do not raise the budget yet' : 'No money is left for ads'];
         $('barText').innerHTML = `${heading[0] ? `<b>${heading[0]}</b> ` : ''}<span>${heading[1]}</span>`;
         $('status').textContent = heading.join(' ').trim();
         body.innerHTML = html;
         planText = text;
-        window.Contact.setPlan({ text, type, business: PRESETS[type].name, result: heading[1] });
+        window.Contact.setPlan({ text, type, business: PRESETS[type].name, result: heading[1], status: r.status, sales: r.input.sales, total: r.total || 0, checkin: check && check.key });
         return r;
     }
 
@@ -221,16 +272,18 @@
         window.print();
     });
     $('clearBtn').addEventListener('click', () => {
-        try { localStorage.removeItem(SAVE); } catch {}
+        try { localStorage.removeItem(SAVE); localStorage.removeItem(PLAN); } catch {}
+        plan = null;
         form.reset(); load('salon'); refresh();
     });
 
-    $('businessTypePills').addEventListener('click', e => { if (e.target.dataset.type) { load(e.target.dataset.type); save(); window.track('pick_business', { business: type }); } });
+    $('businessTypePills').addEventListener('click', e => { if (e.target.dataset.type) { load(e.target.dataset.type); save(); keepPlan(last); window.track('pick_business', { business: type }); } });
     form.addEventListener('submit', e => e.preventDefault());
     let timer;
     form.addEventListener('input', () => {
         const r = refresh();
         save();
+        keepPlan(r);
         clearTimeout(timer);                       // count one use after typing stops, not every key
         timer = setTimeout(() => {
             if (used || !r) return;
@@ -245,6 +298,20 @@
         }).observe(result);
     }
     form.reset();
-    if (!restore()) load('salon');
+    loadPlan();
+    const restored = restore();
+    if (!restored) load('salon');
+    const days = plan ? Math.floor((Date.now() - plan.date) / DAY) : 0;
+    if (restored && plan && days >= CHECK_AFTER && form.elements.own.value !== 'yes') {
+        $('welcomeText').textContent = `You made a plan ${days} days ago, on ${when(plan.date)}. Did you run the ads?`;
+        $('welcome').hidden = false;
+        window.track('checkin_prompt', { business: type });
+    }
+    $('welcomeBtn').addEventListener('click', () => {
+        form.elements.own.value = 'yes';
+        $('welcome').hidden = true;
+        refresh(); save();
+        $('f-pastSpend').focus();
+    });
     refresh();
 })();

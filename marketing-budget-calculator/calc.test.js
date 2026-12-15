@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { PRESETS, calculate } = require('./calc.js');
+const { PRESETS, calculate, compare, score } = require('./calc.js');
 const near = (a, b, e = 0.5) => assert.ok(Math.abs(a - b) <= e, `${a} is not near ${b}`);
 const salon = over => Object.assign({}, PRESETS.salon, { own: false, claimGst: false }, over);
 
@@ -80,4 +80,30 @@ test('200,000 random and extreme inputs never give a broken number', () => {
 });
 test('wrong types are refused', () => {
     for (const bad of [Infinity, -Infinity, undefined, null, '500', {}]) assert.equal(calculate(salon({ sales: bad })).ok, false);
+});
+
+test('check-in: each kind of gap is named', () => {
+    const plan = { cpl: 120, close: 0.25, tax: 1.18 };
+    const k = a => compare(plan, a).key;
+    assert.equal(k({ spend: 12000, leads: 100, customers: 25 }), 'onplan');
+    assert.equal(k({ spend: 12000, leads: 100, customers: 40 }), 'better');
+    assert.equal(k({ spend: 20000, leads: 100, customers: 25 }), 'cpl');
+    assert.equal(k({ spend: 12000, leads: 100, customers: 10 }), 'close');
+    assert.equal(k({ spend: 20000, leads: 100, customers: 10 }), 'both');
+    assert.equal(k({ spend: 20000, leads: 100, customers: 0 }), 'nosales');
+    near(compare(plan, { spend: 12000, leads: 100, customers: 20 }).perCustomer, 708);
+    near(compare(plan, { spend: 12000, leads: 100, customers: 20 }).planPerCustomer, 566.4);
+});
+test('check-in: broken or missing data gives nothing, never a crash', () => {
+    const plan = { cpl: 120, close: 0.25, tax: 1.18 };
+    for (const [p, a] of [[null, { spend: 1, leads: 1, customers: 0 }], [plan, null], [{}, { spend: 1, leads: 1, customers: 0 }], [plan, { spend: 0, leads: 1, customers: 0 }],
+        [plan, { spend: 1, leads: 0, customers: 0 }], [plan, { spend: 1, leads: 2, customers: 3 }], [plan, { spend: NaN, leads: 1, customers: 0 }], [{ cpl: '120', close: 0.25, tax: 1.18 }, { spend: 1, leads: 1, customers: 1 }]])
+        assert.equal(compare(p, a), null);
+});
+test('lead score', () => {
+    assert.equal(score({ sales: 1e6, total: 20000, adsNow: 'Yes', status: 'loss', wants: 'call' }).label, 'Hot');
+    assert.equal(score({ sales: 3e5, total: 19160, adsNow: 'No', status: 'repeat', wants: 'call' }).label, 'Warm');
+    assert.equal(score({ sales: 50000, total: 2000, adsNow: 'No', status: 'profit', wants: 'reminder' }).label, 'Cold');
+    assert.equal(score({}).text, 'Cold');
+    assert.match(score({ sales: 1e6, total: 2e4, adsNow: 'Stopped', status: 'loss', wants: 'both' }).text, /^Hot: sales ₹10 lakh\+, budget ₹15k\+, stopped ads, plan loses money, wants a call$/);
 });

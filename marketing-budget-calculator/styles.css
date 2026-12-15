@@ -211,6 +211,8 @@ td { font-weight: 600; white-space: nowrap; }
 .call-note.bad, .call-note.bad .link-btn { color: #fecaca; font-weight: 600; }
 .call-note .link-btn { min-height: 44px; }
 .call-done { color: #bbf7d0 !important; font-size: 1rem !important; font-weight: 600; overflow-wrap: anywhere; }
+.time-box { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.35rem; }
+.time-box label { font-size: 0.85rem; font-weight: 600; }
 .trap { position: absolute; left: -9999px; }
 #contact { display: flex; flex-direction: column; gap: 1rem; }
 .plan-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
@@ -226,6 +228,11 @@ td { font-weight: 600; white-space: nowrap; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .result-bar { display: none; }
+
+.welcome { background: var(--accent-emerald-light); border: 1px solid #a7f3d0; border-radius: var(--radius-md); padding: 1.1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.welcome h2 { font-size: 1.15rem; }
+.checkin { display: flex; flex-direction: column; gap: 0.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); }
+.checkin thead th:first-child { width: 50%; }
 
 /* Text */
 .text-section { max-width: 720px; display: flex; flex-direction: column; gap: 0.75rem; color: var(--text-secondary); }

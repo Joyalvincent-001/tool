@@ -36,6 +36,11 @@
 
         <main class="tool-layout">
             <form id="calculatorForm" class="tool-card tool-form" novalidate>
+                <div class="welcome" id="welcome" hidden>
+                    <h2>Welcome back</h2>
+                    <p id="welcomeText"></p>
+                    <button type="button" class="primary-cta-btn" id="welcomeBtn">Check my results</button>
+                </div>
                 <fieldset class="form-section">
                     <legend class="section-label">1. Your business</legend>
                     <p class="hint">Pick one to load example numbers. Then change them to your own.</p>
@@ -86,18 +91,24 @@
                         <button type="button" class="plain-btn" id="copyBtn">Copy this plan</button>
                     </div>
                     <div class="cta-box">
-                        <h3>Get a free call about this plan</h3>
-                        <p>Joyal will look at your numbers and tell you what to change first.</p>
+                        <h3>Get a free call or a reminder</h3>
+                        <p>Joyal will look at your numbers and tell you what to change first. Or get a WhatsApp reminder in 30 days to check how your ads did.</p>
                         <form id="callForm" novalidate>
                             <label for="callName">Your name</label>
                             <input id="callName" name="name" autocomplete="name" maxlength="60">
                             <label for="callMobile">Mobile number</label>
                             <input id="callMobile" name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20">
+                            <label for="callWants">What do you want?</label>
+                            <select id="callWants"><option value="call">A free call about this plan</option><option value="reminder">A WhatsApp reminder in 30 days</option><option value="both">Both</option></select>
+                            <label for="callAds">Are you running ads now?</label>
+                            <select id="callAds"><option value="">Choose one</option><option>Yes</option><option>No</option><option>Stopped</option></select>
+                            <div id="timeBox" class="time-box">
                             <label for="callTime">Best time to call</label>
                             <select id="callTime"><option>Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select>
+                            </div>
                             <div class="trap" aria-hidden="true"><label for="callSite">Leave this empty</label><input id="callSite" tabindex="-1" autocomplete="off"></div>
-                            <label class="check"><input type="checkbox" id="callOk"><span>Joyal can call or WhatsApp me about this plan. Send my name, number and the plan above.</span></label>
-                            <button type="submit" class="primary-cta-btn" id="callBtn">Ask for a free call</button>
+                            <label class="check"><input type="checkbox" id="callOk"><span>Joyal can call or WhatsApp me about this plan and send what I asked for. Send my name, number and the plan above.</span></label>
+                            <button type="submit" class="primary-cta-btn" id="callBtn">Send my request</button>
                             <p class="call-note" id="callNote" role="status"></p>
                         </form>
                         <p id="callDone" class="call-done" tabindex="-1" hidden></p>
