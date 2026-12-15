@@ -1,7 +1,7 @@
 /* Call-back form. Nothing is sent until the visitor presses the button. */
 (function () {
     // Paste the Google Apps Script web app link here. While it is empty, the form opens WhatsApp.
-    const LEAD_URL = '';
+    const LEAD_URL = 'https://script.google.com/macros/s/AKfycbz-0T4x5jMPrrDQ_7CzxX2n8yAqHNwXoc1JVSwPBNyBFs9nUiFY860gfXYO4726nqEd/exec';
     const WHATSAPP = '918921537818';
     const $ = id => document.getElementById(id);
     const form = $('callForm'), note = $('callNote'), btn = $('callBtn');
