@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Free QR Code Maker for Shops: Payments, Menus, Reviews and More</title>
+  <meta name="description" content="Make a free QR code and a printable counter stand for reviews, UPI payments, menus, bookings, WhatsApp, Wi-Fi, contacts and events. No sign-up. Your details stay in your browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="bar"><a href="../">← All free tools</a><a href="https://www.joyalvincent.com/">Joyal Vincent</a></header>
+  <main>
+    <section class="intro">
+      <h1>QR code maker for your shop</h1>
+      <p>Make the code, then download a counter stand ready to print.</p>
+    </section>
+    <div class="work">
+      <form id="form" autocomplete="off">
+        <fieldset id="kinds"><legend>What should the scan do?</legend></fieldset>
+        <div id="fields"></div>
+        <div id="smartBox" hidden><label for="place">Where will this QR go?</label><select id="place"></select><small id="smartLink"></small></div>
+        <hr />
+        <label for="shop">Your brand name (shown on top)</label><input id="shop" maxlength="50" />
+        <label for="head">Big line</label><input id="head" maxlength="40" />
+        <label for="sub">Small line</label><input id="sub" maxlength="70" />
+        <label for="color">Stand colour</label><input id="color" type="color" value="#0f5132" />
+      </form>
+      <section class="result" aria-label="Your QR stand">
+        <canvas id="stand" width="1240" height="1748" role="img" aria-label="Preview of your printable QR stand"></canvas>
+        <p id="note" role="status"></p>
+        <div class="actions">
+          <button id="dlStand" class="go">Download stand</button>
+          <button id="dlPng">QR only, PNG</button>
+          <button id="dlSvg">QR only, SVG</button>
+        </div>
+        <p class="tip" id="tip">Prints at A6 size. Scan it with your own phone before you print.</p>
+      </section>
+    </div>
+    <section class="smart" id="offer">
+      <h2>Need a QR you can change after printing?</h2>
+      <p>The free codes above are fixed once printed. I also set up smart QRs: change the link at any time, put reviews, WhatsApp and offers on one page, and see how many people scan each stand.</p>
+      <a class="go" href="https://wa.me/918921537818?text=Hi%20Joyal%2C%20I%20would%20like%20a%20smart%20QR%20for%20my%20shop.">Ask about a smart QR on WhatsApp</a>
+    </section>
+  </main>
+  <script src="vendor/qrcode.js"></script>
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

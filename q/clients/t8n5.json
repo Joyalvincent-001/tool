@@ -1,0 +1,44 @@
+{
+  "key": "verdant",
+  "name": "Verdant Interiors",
+  "town": "Changanassery and Trivandrum",
+  "color": "#0f5132",
+  "logo": "verdant.png",
+  "welcome": "Planning a home or office? Start with a call.",
+  "buttons": [
+    {
+      "type": "call",
+      "label": "Call Verdant",
+      "number": "+919847203232",
+      "main": true
+    },
+    {
+      "type": "review",
+      "label": "Review us on Google"
+    },
+    {
+      "type": "map",
+      "label": "Get directions"
+    }
+  ],
+  "places": {
+    "showroom": {
+      "label": "the showroom",
+      "again": "review"
+    },
+    "site": {
+      "label": "a site board",
+      "first": "call"
+    },
+    "handover": {
+      "label": "the handover file",
+      "open": "review"
+    },
+    "poster": {
+      "label": "a poster",
+      "first": "map"
+    }
+  },
+  "placeId": "ChIJJ-oFnbEvBjsRh5IK11xYYOI",
+  "logoOnWhite": true
+}

@@ -112,7 +112,7 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
       gap: 20px;
     }
     .tool-card {
@@ -145,6 +145,7 @@
     .icon-ig { background: var(--gradient); }
     .icon-calc { background: var(--blue-grad); }
     .icon-grid { background: var(--green-grad); color: #052e16; }
+    .icon-qr { background: #f3f5fa; color: #0b0d12; }
     .tag {
       display: inline-block;
       font-size: 0.72rem;
@@ -178,6 +179,7 @@
       margin-top: 4px;
     }
     .cta-blue { color: #7dd3fc; }
+    .cta-orange { color: #fdba74; }
     .cta-green { color: #4ade80; }
     footer {
       max-width: 1040px;
@@ -238,6 +240,14 @@
         <h2>Marketing Budget Calculator</h2>
         <p>Free advice for your business: what to fix first, how much to spend on ads, and whether you will make money. Built for Indian businesses, in ₹.</p>
         <span class="cta cta-blue">Open Budget Calculator →</span>
+      </a>
+
+      <a class="tool-card" href="./smart-qr/">
+        <div class="icon-box icon-qr" aria-hidden="true">QR</div>
+        <span class="tag">Shops &amp; Local Business</span>
+        <h2>QR Code Maker</h2>
+        <p>Make a QR code and a printable counter stand for reviews, payments, menus, bookings, WhatsApp, Wi-Fi, contacts, events and more. Free, with no sign-up.</p>
+        <span class="cta cta-orange">Make a QR code →</span>
       </a>
     </section>
   </main>

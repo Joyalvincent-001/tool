@@ -1,0 +1,48 @@
+{
+  "key": "jdesign",
+  "name": "J Design Moto Hub",
+  "town": "Vazhoor, Kottayam",
+  "color": "#b3261e",
+  "welcome": "Car audio, lights and accessories. Ask us anything.",
+  "buttons": [
+    {
+      "type": "whatsapp",
+      "label": "Ask on WhatsApp",
+      "number": "919744788495",
+      "message": "I would like to know about an upgrade for my vehicle.",
+      "main": true
+    },
+    {
+      "type": "review",
+      "label": "Review us on Google"
+    },
+    {
+      "type": "call",
+      "label": "Call the shop",
+      "number": "+919744788495"
+    },
+    {
+      "type": "map",
+      "label": "Get directions"
+    }
+  ],
+  "places": {
+    "counter": {
+      "label": "the counter",
+      "again": "review"
+    },
+    "bill": {
+      "label": "the bill",
+      "open": "review"
+    },
+    "poster": {
+      "label": "a poster",
+      "first": "map"
+    },
+    "instagram": {
+      "label": "Instagram",
+      "first": "whatsapp"
+    }
+  },
+  "placeId": "ChIJxfXBWJwzBjsR0X6Q73gIMGk"
+}

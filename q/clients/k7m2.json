@@ -1,0 +1,62 @@
+{
+  "key": "glammore",
+  "name": "Glam'more Premium Unisex Salon",
+  "town": "Thukalassery, Thiruvalla",
+  "color": "#7a2848",
+  "welcome": "Book your visit or tell us how it went.",
+  "buttons": [
+    {
+      "type": "whatsapp",
+      "label": "Book on WhatsApp",
+      "number": "919645915329",
+      "message": "I would like to book an appointment.",
+      "main": true
+    },
+    {
+      "type": "review",
+      "label": "Review us on Google"
+    },
+    {
+      "type": "call",
+      "label": "Call the salon",
+      "number": "+919645915329"
+    },
+    {
+      "type": "map",
+      "label": "Get directions"
+    },
+    {
+      "type": "instagram",
+      "label": "See our work on Instagram",
+      "user": "glammore.unisex.salon"
+    },
+    {
+      "type": "link",
+      "label": "Visit our website",
+      "url": "https://www.glammoreunisexsalon.in/"
+    }
+  ],
+  "places": {
+    "counter": {
+      "label": "the counter",
+      "again": "review"
+    },
+    "bill": {
+      "label": "the bill",
+      "open": "review"
+    },
+    "poster": {
+      "label": "a poster",
+      "first": "map"
+    },
+    "instagram": {
+      "label": "Instagram",
+      "first": "whatsapp"
+    },
+    "mirror": {
+      "label": "the mirror",
+      "first": "instagram"
+    }
+  },
+  "placeId": "ChIJ_38Ra3gjBjsRCCCdrN_q9R0"
+}

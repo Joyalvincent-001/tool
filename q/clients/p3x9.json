@@ -1,0 +1,58 @@
+{
+  "key": "manjusdora",
+  "name": "Manju's Dora Unisex Salon",
+  "town": "Kuravilangad, Kottayam",
+  "color": "#59683a",
+  "logo": "manjusdora.png",
+  "welcome": "Book your visit or tell us how it went.",
+  "buttons": [
+    {
+      "type": "whatsapp",
+      "label": "Book on WhatsApp",
+      "number": "918281260346",
+      "message": "I would like to book an appointment.",
+      "main": true
+    },
+    {
+      "type": "review",
+      "label": "Review us on Google"
+    },
+    {
+      "type": "call",
+      "label": "Call the salon",
+      "number": "+919544948894"
+    },
+    {
+      "type": "map",
+      "label": "Get directions"
+    },
+    {
+      "type": "instagram",
+      "label": "See our work on Instagram",
+      "user": "manjus_dora"
+    }
+  ],
+  "places": {
+    "counter": {
+      "label": "the counter",
+      "again": "review"
+    },
+    "bill": {
+      "label": "the bill",
+      "open": "review"
+    },
+    "poster": {
+      "label": "a poster",
+      "first": "map"
+    },
+    "instagram": {
+      "label": "Instagram",
+      "first": "whatsapp"
+    },
+    "mirror": {
+      "label": "the mirror",
+      "first": "instagram"
+    }
+  },
+  "placeId": "ChIJh5BiJY3RBzsRTUdzVB6PiGo"
+}

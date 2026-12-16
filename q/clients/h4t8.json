@@ -1,0 +1,112 @@
+{
+  "key": "joyal",
+  "name": "Joyal Vincent Kuriakose",
+  "town": "Marketing for local businesses, Kerala",
+  "color": "#4b2a86",
+  "welcome": "Free tools for your business, or help from me.",
+  "maker": true,
+  "buttons": [
+    {
+      "type": "whatsapp",
+      "label": "Message Joyal on WhatsApp",
+      "number": "918921537818",
+      "message": "I would like help with my business.",
+      "main": true
+    },
+    {
+      "type": "heading",
+      "label": "Free tools"
+    },
+    {
+      "type": "link",
+      "label": "Marketing budget calculator",
+      "note": "What to fix first and how much to spend",
+      "url": "/marketing-budget-calculator/"
+    },
+    {
+      "type": "link",
+      "label": "QR code maker",
+      "note": "Payments, menus, reviews, WhatsApp and more",
+      "url": "/smart-qr/"
+    },
+    {
+      "type": "link",
+      "label": "LocalGrid",
+      "note": "See where you rank on Google Maps",
+      "url": "/local-grid/"
+    },
+    {
+      "type": "link",
+      "label": "Instagram comment picker",
+      "note": "Pick fair giveaway winners",
+      "url": "/instagram-comment-picker/"
+    },
+    {
+      "type": "link",
+      "label": "Free SEO checker",
+      "note": "Check your website",
+      "url": "https://www.joyalvincent.com/free-seo-checker"
+    },
+    {
+      "type": "heading",
+      "label": "What I can do for you"
+    },
+    {
+      "type": "whatsapp",
+      "label": "Show up on Google Maps",
+      "number": "918921537818",
+      "message": "I would like help with my Google Business Profile."
+    },
+    {
+      "type": "whatsapp",
+      "label": "Get customers with Meta and Google ads",
+      "number": "918921537818",
+      "message": "I would like help with ads."
+    },
+    {
+      "type": "whatsapp",
+      "label": "Ad films and reels",
+      "number": "918921537818",
+      "message": "I would like a video for my business."
+    },
+    {
+      "type": "whatsapp",
+      "label": "A smart QR for my shop",
+      "number": "918921537818",
+      "message": "I would like a smart QR for my shop."
+    },
+    {
+      "type": "link",
+      "label": "See all services",
+      "url": "https://www.joyalvincent.com/services"
+    },
+    {
+      "type": "heading",
+      "label": "Know me better"
+    },
+    {
+      "type": "instagram",
+      "label": "Follow on Instagram",
+      "user": "gujju_mallu_"
+    },
+    {
+      "type": "review",
+      "label": "Review my work on Google"
+    }
+  ],
+  "places": {
+    "card": {
+      "label": "your visiting card"
+    },
+    "reel": {
+      "label": "a reel"
+    },
+    "meeting": {
+      "label": "a meeting"
+    },
+    "poster": {
+      "label": "a poster"
+    }
+  },
+  "placeId": "ChIJCzNQD80vBjsRjtjln6PSm6Q"
+}

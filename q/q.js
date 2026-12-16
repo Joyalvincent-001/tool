@@ -1,0 +1,148 @@
+/*
+ * Smart QR landing page. A printed QR holds only:  /q/?code.place   e.g. /q/?k7m2.counter
+ * The code has no shop name in it. Everything else lives in clients/<code>.json, so it can change after printing.
+ * The sheet gets the readable "key" from that file, e.g. glammore.
+ * Scans are counted without names, phone numbers, location or cookies.
+ */
+(function (root) {
+    // Google Apps Script web app link for the "QR scans" sheet (see qr-scans/SETUP.md). Empty = no counting.
+    const SCAN_URL = 'https://script.google.com/macros/s/AKfycbxFYUVYzEaC0ag77aJrnbpsmQ0mfGEbNvB4aLq7QaRk3Xu_dAWLVnfIM74Mpy5X8pIv/exec';
+
+    const ICONS = {
+        whatsapp: '<path d="M4 20l1.3-4A8 8 0 1 1 8.300 18.800z"/><path d="M9 9.500c.3 2.600 2.800 5 5.500 5.300l1-1.600-2-1-1 .9c-.9-.5-1.500-1.100-1.900-1.900l.9-1-1-2z"/>',
+        review: '<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900 6.800 19.700l1-5.900L3.500 9.700l5.900-.8z"/>',
+        call: '<path d="M6 3.500h3l1.500 4.500-2 1.500a12 12 0 0 0 6 6l1.500-2 4.500 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4 5.700 2 2 0 0 1 6 3.500z"/>',
+        map: '<path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',
+        instagram: '<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.700"/><path d="M16.600 7.400h.01"/>',
+        link: '<path d="M7 17L17 7M9 7h8v8"/>'
+    };
+
+    function parse(search) {
+        // Apps may add things after the code, so only the first part counts
+        const raw = decodeURIComponentSafe(String(search).replace(/^\?/, '').split(/[&=]/)[0]).toLowerCase();
+        const m = /^([a-z0-9-]{2,30})(?:\.([a-z0-9-]{1,40}))?$/.exec(raw);
+        return m ? { client: m[1], place: m[2] || 'direct' } : null;
+    }
+    function decodeURIComponentSafe(s) { try { return decodeURIComponent(s); } catch { return ''; } }
+
+    function target(b, c, place) {
+        const digits = String(b.number || '').replace(/\D/g, '');
+        const spot = c.places && c.places[place];
+        switch (b.type) {
+            case 'whatsapp': return `https://wa.me/${digits}?text=${encodeURIComponent(`Hi ${c.name}, ${spot ? `I scanned the QR from ${spot.label}. ` : ''}${b.message || ''}`.trim())}`;
+            case 'call': return 'tel:+' + digits;
+            case 'review': return 'https://search.google.com/local/writereview?placeid=' + encodeURIComponent(c.placeId);
+            case 'map': return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name)}&query_place_id=${encodeURIComponent(c.placeId)}`;
+            case 'instagram': return 'https://www.instagram.com/' + encodeURIComponent(b.user) + '/';
+            case 'link': return /^(https:\/\/|\/(?!\/))/.test(b.url || '') ? b.url : '';
+            default: return '';
+        }
+    }
+    // An offer shows until the end of its last day in India
+    function offerLive(o, now) { return !!(o && o.text && /^\d{4}-\d\d-\d\d$/.test(o.until || '') && now <= new Date(o.until + 'T23:59:59+05:30')); }
+
+    // Open or closed now, in India time. hours: {"open": "10:00", "close": "20:30", "off": [0]}  (0 = Sunday)
+    function openNow(h, now) {
+        if (!h) return null;
+        const t = new Date(now.getTime() + 330 * 60000), time = t.toISOString().slice(11, 16);
+        return !(h.off || []).includes(t.getUTCDay()) && time >= h.open && time < h.close;
+    }
+    // The smart part: which button leads. Nothing is ever hidden, so every customer can still do everything.
+    //   1. The place decides first, e.g. a poster leads with directions.
+    //   2. A phone that has scanned before gets the review button first, if the place allows it.
+    //   3. When the shop is closed, calling never leads.
+    function arrange(c, place, visit, now) {
+        const p = (c.places && c.places[place]) || {}, open = openNow(c.hours, now);
+        let lead = visit === 'again' && p.again ? p.again : p.first;
+        if (open === false && (lead === 'call' || !lead)) lead = 'whatsapp';
+        const i = lead ? c.buttons.findIndex(b => b.type === lead) : -1;
+        const list = c.buttons.map(b => ({ ...b }));
+        if (i > -1) { const [b] = list.splice(i, 1); list.forEach(x => { delete x.main; }); b.main = true; list.unshift(b); }
+        if (open === false) list.filter(b => b.type === 'call').forEach(b => { b.note = 'Closed now'; });
+        return list;
+    }
+
+    if (typeof module !== 'undefined') { module.exports = { parse, target, offerLive, openNow, arrange }; return; }
+
+    const page = document.getElementById('page'), code = parse(location.search);
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+    const log = root.scanLog = [];
+
+    let visit = 'unknown';
+    function remember() {   // a yes/no mark on the customer's own phone: has it scanned this shop's QR before?
+        const key = 'jv-qr-' + code.client;
+        try { visit = sessionStorage.getItem(key) || (localStorage.getItem(key) ? 'again' : 'first'); sessionStorage.setItem(key, visit); localStorage.setItem(key, '1'); } catch {}
+    }
+    function count(c, action) {
+        const row = { client: c.key, place: code.place, action, visit, device: /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Computer' };
+        log.push(row);
+        // On your own computer nothing is counted, unless the address ends with &test
+        if (!SCAN_URL || (/^(localhost|127\.)/.test(location.hostname) && !/&test$/.test(location.search))) return;
+        try { navigator.sendBeacon(SCAN_URL, new Blob([JSON.stringify(row)], { type: 'text/plain' })); } catch {}   // counting must never block the customer
+    }
+
+    function message(title, text, retry) {
+        document.title = title;
+        const box = el('p', 'wait');
+        box.append(el('strong', '', title), text, el('br'));
+        if (retry) { const b = el('button', '', 'Try again'); b.onclick = () => location.reload(); box.append(b); }
+        else { const a = el('a', '', 'Go to joyalvincent.com'); a.href = 'https://www.joyalvincent.com/'; box.append(a); }
+        page.replaceChildren(box);
+    }
+
+    function draw(c) {
+        document.title = c.name;
+        document.documentElement.style.setProperty('--brand', /^#[0-9a-f]{6}$/i.test(c.color) ? c.color : '#333333');
+        const top = el('header', 'top');
+        if (c.logo) { const i = el('img', c.logoOnWhite ? 'on-white' : ''); i.src = 'logos/' + c.logo; i.alt = ''; top.append(i); }
+        top.append(el('h1', '', c.name), el('p', 'town', c.town));
+        const list = el('div', 'list');
+        for (const b of arrange(c, code.place, visit, new Date())) {
+            if (b.type === 'heading') { list.append(el('h2', '', b.label)); continue; }
+            const href = target(b, c, code.place);
+            if (!href) continue;
+            const a = el('a', b.main ? 'btn main' : 'btn');
+            a.href = href;
+            a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[b.type]}</svg>`;
+            const t = el('span', '', b.label);
+            if (b.note) t.append(el('small', '', b.note));
+            a.append(t);
+            a.addEventListener('click', () => count(c, b.label));
+            list.append(a);
+        }
+        page.replaceChildren(top, el('p', 'welcome', visit === 'again' && !c.maker ? 'Welcome back. ' + c.welcome : c.welcome));
+        if (offerLive(c.offer, new Date())) {
+            const o = el('div', 'offer', c.offer.text);
+            o.append(el('small', '', 'Show this screen. Valid until ' + new Date(c.offer.until + 'T12:00:00+05:30').toLocaleDateString('en-IN', { day: 'numeric', month: 'long' }) + '.'));
+            page.append(o);
+        }
+        page.append(list);
+        const foot = el('footer');
+        foot.append(el('p', '', 'We count scans and taps. Your name and number are not collected.'));
+        if (!c.maker) {
+            const p = el('p', '', 'Smart QR by '), a = el('a', '', 'Joyal Vincent');
+            a.href = '?h4t8.from-' + c.key;
+            a.addEventListener('click', () => count(c, 'Smart QR by Joyal'));
+            p.append(a); foot.append(p);
+        }
+        page.append(foot);
+    }
+
+    async function start() {
+        if (!code) return message('This QR is not complete', 'Please scan it again.');
+        let c;
+        try {
+            const r = await fetch('clients/' + code.client + '.json', { cache: 'no-cache' });
+            if (r.status === 404) return message('This QR is not active', 'Please ask the shop for help.');
+            if (!r.ok) throw new Error(r.status);
+            c = await r.json();
+        } catch { return message('Could not open the page', 'Check your internet and try again.', true); }
+        remember();
+        count(c, 'Scan');
+        // Some places skip the page, e.g. a QR on the bill goes straight to the review box
+        const open = c.places[code.place] && c.places[code.place].open, b = open && c.buttons.find(x => x.type === open);
+        if (b) return location.replace(target(b, c, code.place));
+        draw(c);
+    }
+    start();
+})(this);
