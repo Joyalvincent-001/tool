@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Town Circle: Thiruvalla Shops That Send Each Other Customers</title>
+  <meta name="description" content="Ten nearby shops, one of each kind, share one coin card. Customers earn at one shop and spend at another. Try it, check your voucher and ask to join." />
+  <link rel="canonical" href="https://tools.joyalvincent.com/town-circle/" />
+  <meta property="og:title" content="Town Circle: shops that send each other customers" />
+  <meta property="og:description" content="Customers earn coins at one shop and spend them at another. Try it and ask to join the first ten in Thiruvalla." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="bar"><a href="../">← All free tools</a><a href="https://www.joyalvincent.com/">Joyal Vincent</a></header>
+  <main>
+    <section class="top">
+      <div class="intro">
+        <h1>Nearby shops, sending customers to each other</h1>
+        <p>A customer pays at your shop and earns coins. They spend those coins at another shop in the circle, and its customers come to you the same way.</p>
+        <p>I'm looking for the first ten shops in Thiruvalla, one of each kind. It hasn't started yet.</p>
+        <a class="go" href="#join">Ask to join</a>
+      </div>
+      <div class="demo" role="group" aria-labelledby="demoTitle">
+        <h2 id="demoTitle">Try it as a customer</h2>
+        <p id="say" role="status">Tap any shop to buy something there.</p>
+        <div class="ring" id="ring">
+          <svg viewBox="0 0 340 400" aria-hidden="true"><ellipse cx="170" cy="200" rx="132" ry="172" /><path id="trip" d="" /></svg>
+          <div class="purse"><strong id="coins">50</strong><span>coins</span><div class="meter"><i id="meter"></i></div><small id="left"></small></div>
+        </div>
+        <p class="tip">Example shops and bills. <button type="button" class="link" id="again">Start again</button></p>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>What your shop does</h2>
+      <ol class="steps">
+        <li><h3>Choose one voucher</h3><p>For example, Rs 100 off a bill of Rs 600 or more. You set the bill, the discount and how many a month.</p></li>
+        <li><h3>Type one code</h3><p>The customer shows a 6-digit code. Your staff type it in with the bill amount, on any phone.</p></li>
+        <li><h3>See what came in</h3><p>Each month you get a note: new customers, their bills, and the discount you gave.</p></li>
+      </ol>
+    </section>
+
+    <section class="block split">
+      <div>
+        <h2>Will a voucher lose you money?</h2>
+        <p>Check before you promise one. A safe voucher takes half or less of your profit on the bill.</p>
+        <form id="check" autocomplete="off">
+          <label for="bill">Smallest bill to use the voucher (Rs)</label><input id="bill" type="number" inputmode="numeric" min="1" max="1000000" placeholder="600" />
+          <label for="profit">From every Rs 100 of sales, how much is your profit? (Rs)</label><input id="profit" type="number" inputmode="decimal" min="1" max="100" step="any" placeholder="50" aria-describedby="profitHint" />
+          <small id="profitHint">Take away what the goods cost you. Not sure? Make a low guess.</small>
+          <label for="off">Discount you would give (Rs)</label><input id="off" type="number" inputmode="numeric" min="1" max="1000000" placeholder="100" />
+        </form>
+      </div>
+      <div class="answer" id="answer" role="status"><p>Fill in the three boxes to see what you would keep.</p></div>
+    </section>
+
+    <section class="block split" id="join">
+      <div>
+        <h2>Ask to join the first ten</h2>
+        <dl>
+          <dt>First 30 days</dt><dd>Free.</dd>
+          <dt>After that</dt><dd>Rs 499 a month is the plan. You decide after the free month.</dd>
+          <dt>Our promise</dt><dd>If you pay and get fewer than 5 new customers in a month, the next month is free.</dd>
+          <dt>One of each kind</dt><dd>No second bakery, no second salon. You keep your place while your voucher is live.</dd>
+          <dt>When it starts</dt><dd>When enough shops say yes. If too few do, I'll tell you and it won't run.</dd>
+        </dl>
+      </div>
+      <div>
+        <form id="joinForm" novalidate>
+          <label for="name">Your name</label><input id="name" maxlength="60" autocomplete="name" />
+          <label for="shop">Shop name</label><input id="shop" maxlength="60" autocomplete="organization" />
+          <label for="kind">What kind of shop?</label>
+          <select id="kind"><option value="">Choose one</option><option>Bakery</option><option>Grocery or supermarket</option><option>Juice or tea shop</option><option>Restaurant</option><option>Salon or beauty parlour</option><option>Clothing</option><option>Footwear</option><option>Opticals</option><option>Mobile shop</option><option>Books or stationery</option><option>Flowers or gifts</option><option>Furniture or home</option><option>Gym or fitness</option><option>Car or bike service</option><option>Something else</option></select>
+          <label for="area">Where is it?</label><input id="area" maxlength="60" placeholder="Area or road, town" />
+          <label for="mobile">Mobile number</label><input id="mobile" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" />
+          <fieldset id="pay"><legend>If it brings new customers, would you pay Rs 499 a month?</legend>
+            <label><input type="radio" name="pay" value="Yes" /><span>Yes</span></label>
+            <label><input type="radio" name="pay" value="Maybe" /><span>Maybe</span></label>
+            <label><input type="radio" name="pay" value="No" /><span>No</span></label>
+          </fieldset>
+          <div class="trap" aria-hidden="true"><label for="site">Leave this empty</label><input id="site" tabindex="-1" autocomplete="off" /></div>
+          <label class="ok"><input type="checkbox" id="ok" /><span>Joyal can call or WhatsApp me about Town Circle. Send these answers, and my voucher numbers if I filled them in.</span></label>
+          <button class="go" id="send">Ask to join</button>
+          <p id="note" role="status"></p>
+        </form>
+        <p id="done" tabindex="-1" hidden></p>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Questions shop owners ask</h2>
+      <details><summary>Who pays for the discount?</summary><p>The shop that accepts the voucher, because that shop gets the customer. No money moves between shops.</p></details>
+      <details><summary>Can a customer use my voucher again and again?</summary><p>Each voucher costs them 150 coins, and you set how many you give in a month. When they finish, they finish.</p></details>
+      <details><summary>Can customers turn coins into cash?</summary><p>No. Coins can't be bought, sold or paid out. They only unlock vouchers, and they expire after 90 days without a visit.</p></details>
+      <details><summary>Do customers need an app?</summary><p>No. They scan a QR at your counter and a web page opens.</p></details>
+      <details><summary>Do you give coins for Google reviews?</summary><p>No. Google doesn't allow rewards for reviews.</p></details>
+    </section>
+  </main>
+  <footer class="bar foot"><span>Made by <a href="https://www.joyalvincent.com/">Joyal Vincent Kuriakose</a></span><span><button type="button" class="link" id="trackChange">Tracking choice</button> <a href="https://www.joyalvincent.com/privacy">Privacy</a></span></footer>
+
+  <div class="notice" id="trackNotice" role="region" aria-label="Tracking choice" hidden>
+    <p>We count visits and the choices people tap, without names, using Google Analytics. If you tap OK, you may also see Joyal's ads on Instagram and Facebook.</p>
+    <div><button type="button" data-choice="no">No thanks</button><button type="button" data-choice="yes">OK</button></div>
+  </div>
+  <script src="../marketing-budget-calculator/track.js"></script>
+  <script src="rules.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
