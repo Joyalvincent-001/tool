@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#0b0d12" />
+  <title>Town Circle staff page</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="../circle.css" />
+</head>
+<body>
+  <main class="slim">
+    <section id="loading"><p role="status">Opening your shop...</p></section>
+    <section id="trouble" hidden><h1 id="troubleHead"></h1><p id="troubleText"></p><button class="go" id="retry">Try again</button></section>
+    <section id="shop" hidden>
+      <h1 id="shopName"></h1>
+      <p id="shopVoucher"></p>
+      <p class="bad" id="shut"></p>
+      <form id="staffForm" novalidate autocomplete="off">
+        <label for="code">Customer's 6-digit code</label><input id="code" inputmode="numeric" maxlength="7" />
+        <label for="bill">Bill amount (Rs)</label><input id="bill" inputmode="numeric" maxlength="8" />
+        <small>Full bill, before any voucher. Leave out paise.</small>
+        <button class="go" id="confirm">Confirm</button>
+      </form>
+      <div id="result" role="status" tabindex="-1"></div>
+      <h2>Today</h2>
+      <p class="empty" id="noToday"></p>
+      <ul class="list" id="today"></ul>
+      <h2>This month</h2>
+      <dl class="figures" id="figures"></dl>
+      <h2>New customers</h2>
+      <p>Customers scan this once to get their coin card.</p>
+      <button type="button" class="second" id="qrBtn">Show the QR</button>
+    </section>
+  </main>
+  <dialog id="qrBox" aria-labelledby="qrHead"><h2 id="qrHead">Scan to get your coin card</h2><div id="qr"></div><p>You start with 50 coins.</p><button type="button" id="qrClose">Close</button></dialog>
+  <script src="../../smart-qr/vendor/qrcode.js"></script>
+  <script src="../circle.js"></script>
+  <script src="shop.js"></script>
+</body>
+</html>

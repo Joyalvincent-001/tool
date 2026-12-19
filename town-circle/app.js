@@ -58,7 +58,7 @@
     start();
 
     /* ---------- Enrolment. Saved in the "Town Circle" tab of the Calculator leads sheet. ---------- */
-    const API = 'https://script.google.com/macros/s/AKfycbz-0T4x5jMPrrDQ_7CzxX2n8yAqHNwXoc1JVSwPBNyBFs9nUiFY860gfXYO4726nqEd/exec';
+    const API = location.hostname === 'localhost' ? '/api' : 'https://script.google.com/macros/s/AKfycbz-0T4x5jMPrrDQ_7CzxX2n8yAqHNwXoc1JVSwPBNyBFs9nUiFY860gfXYO4726nqEd/exec';
     const WHATSAPP = '918921537818', SAVED = 'jv-town-circle';
     const KINDS = ['Bakery', 'Grocery or supermarket', 'Juice or tea shop', 'Restaurant', 'Salon or beauty parlour', 'Clothing', 'Footwear', 'Opticals', 'Mobile shop', 'Books or stationery', 'Flowers or gifts', 'Furniture or home', 'Gym or fitness', 'Car or bike service'];
     const form = $('form'), note = $('note'), btn = $('send');

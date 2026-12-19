@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#0b0d12" />
+  <title>My Town Circle coin card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="../circle.css" />
+</head>
+<body>
+  <main class="slim">
+    <section id="loading"><p role="status">Opening your card...</p></section>
+
+    <section id="trouble" hidden><h1 id="troubleHead"></h1><p id="troubleText"></p><button class="go" id="retry">Try again</button></section>
+
+    <section id="join" hidden>
+      <h1>Earn coins at shops in Thiruvalla</h1>
+      <p>Pay at one shop, earn coins, and get money off at another. You start with 50 coins. No app needed.</p>
+      <form id="joinForm" novalidate>
+        <label for="name">Your name</label><input id="name" maxlength="40" autocomplete="name" />
+        <label for="mobile">Mobile number</label><input id="mobile" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" />
+        <label class="ok"><input type="checkbox" id="ok" /><span>I am 18 or older. Joyal can save my name, number and visits to run my coin card. Shops see only my first name.</span></label>
+        <button class="go" id="joinBtn">Get my card</button>
+        <p class="bad" id="joinNote" role="alert"></p>
+      </form>
+      <p>To delete your card and number, <a href="https://wa.me/918921537818?text=Hi%20Joyal%2C%20I%20have%20a%20question%20about%20my%20Town%20Circle%20card.">message Joyal on WhatsApp</a>.</p>
+    </section>
+
+    <section id="card" hidden>
+      <div class="purse-card">
+        <div class="row"><span id="who"></span><span id="cardNo"></span></div>
+        <strong id="coins">0</strong><p id="need"></p>
+        <div class="meter"><i id="meter"></i></div>
+      </div>
+      <button class="go" id="earn">Show code to earn coins</button>
+      <p class="bad" id="cardNote" role="alert"></p>
+      <p id="expires"></p>
+      <h2>Vouchers</h2>
+      <p id="voucherHint"></p>
+      <ul class="list" id="shops"></ul>
+      <h2>My visits</h2>
+      <p class="empty" id="noVisits"></p>
+      <ul class="list" id="visits"></ul>
+      <h2>Keep your card safe</h2>
+      <p>Your card is saved on this phone. Keep the link too, in case you change phones. Anyone with the link can use your coins.</p>
+      <button type="button" class="second" id="copy">Copy my card link</button>
+      <p>Something wrong? <a href="https://wa.me/918921537818?text=Hi%20Joyal%2C%20I%20have%20a%20question%20about%20my%20Town%20Circle%20card.">Message Joyal on WhatsApp</a></p>
+    </section>
+  </main>
+  <dialog id="codeBox" aria-labelledby="codeHead">
+    <h2 id="codeHead" role="status"></h2>
+    <div class="digits" id="digits"></div>
+    <p id="codeText"></p>
+    <button type="button" id="closeCode">Close</button>
+  </dialog>
+  <script src="../circle.js"></script>
+  <script src="card.js"></script>
+</body>
+</html>
