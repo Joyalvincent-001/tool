@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Town Circle: Thiruvalla Shops That Send Each Other Customers</title>
-  <meta name="description" content="Ten nearby shops, one of each kind, share one coin card. Customers earn at one shop and spend at another. Try it, check your voucher and ask to join." />
+  <meta name="description" content="Ten nearby shops, one of each kind, share one coin card. Customers earn at one shop and spend at another. Try it, set your voucher and enrol your shop online. Free for 30 days." />
   <link rel="canonical" href="https://tools.joyalvincent.com/town-circle/" />
   <meta property="og:title" content="Town Circle: shops that send each other customers" />
-  <meta property="og:description" content="Customers earn coins at one shop and spend them at another. Try it and ask to join the first ten in Thiruvalla." />
+  <meta property="og:description" content="Customers earn coins at one shop and spend them at another. Try it and enrol your shop. Ten places in Thiruvalla." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -20,8 +20,9 @@
       <div class="intro">
         <h1>Nearby shops, sending customers to each other</h1>
         <p>A customer pays at your shop and earns coins. They spend those coins at another shop in the circle, and its customers come to you the same way.</p>
-        <p>I'm looking for the first ten shops in Thiruvalla, one of each kind. It hasn't started yet.</p>
-        <a class="go" href="#join">Ask to join</a>
+        <p>There are ten places in Thiruvalla, one for each kind of shop. It starts when enough shops have enrolled.</p>
+        <a class="go" href="#enrol">Enrol your shop</a>
+        <p class="places" id="places" role="status"></p>
       </div>
       <div class="demo" role="group" aria-labelledby="demoTitle">
         <h2 id="demoTitle">Try it as a customer</h2>
@@ -43,50 +44,66 @@
       </ol>
     </section>
 
-    <section class="block split">
-      <div>
-        <h2>Will a voucher lose you money?</h2>
-        <p>Check before you promise one. A safe voucher takes half or less of your profit on the bill.</p>
-        <form id="check" autocomplete="off">
-          <label for="bill">Smallest bill to use the voucher (Rs)</label><input id="bill" type="number" inputmode="numeric" min="1" max="1000000" placeholder="600" />
-          <label for="profit">From every Rs 100 of sales, how much is your profit? (Rs)</label><input id="profit" type="number" inputmode="decimal" min="1" max="100" step="any" placeholder="50" aria-describedby="profitHint" />
-          <small id="profitHint">Take away what the goods cost you. Not sure? Make a low guess.</small>
-          <label for="off">Discount you would give (Rs)</label><input id="off" type="number" inputmode="numeric" min="1" max="1000000" placeholder="100" />
-        </form>
-      </div>
-      <div class="answer" id="answer" role="status"><p>Fill in the three boxes to see what you would keep.</p></div>
-    </section>
+    <section class="block" id="enrol">
+      <div id="enrolBox">
+        <h2>Enrol your shop</h2>
+        <p>It takes about 2 minutes. There is nothing to pay now.</p>
+        <form id="form" novalidate>
+          <div class="enrol">
+            <div>
+              <fieldset class="part" id="kinds"><legend>1. What kind of shop is it?</legend></fieldset>
+              <p class="hint" id="kindNote">Not in the list? <a href="https://wa.me/918921537818?text=Hi%20Joyal%2C%20my%20kind%20of%20shop%20is%20not%20in%20the%20Town%20Circle%20list." target="_blank" rel="noopener">Ask on WhatsApp</a></p>
 
-    <section class="block split" id="join">
-      <div>
-        <h2>Ask to join the first ten</h2>
-        <dl>
-          <dt>First 30 days</dt><dd>Free.</dd>
-          <dt>After that</dt><dd>Rs 499 a month is the plan. You decide after the free month.</dd>
-          <dt>Our promise</dt><dd>If you pay and get fewer than 5 new customers in a month, the next month is free.</dd>
-          <dt>One of each kind</dt><dd>No second bakery, no second salon. You keep your place while your voucher is live.</dd>
-          <dt>When it starts</dt><dd>When enough shops say yes. If too few do, I'll tell you and it won't run.</dd>
-        </dl>
-      </div>
-      <div>
-        <form id="joinForm" novalidate>
-          <label for="name">Your name</label><input id="name" maxlength="60" autocomplete="name" />
-          <label for="shop">Shop name</label><input id="shop" maxlength="60" autocomplete="organization" />
-          <label for="kind">What kind of shop?</label>
-          <select id="kind"><option value="">Choose one</option><option>Bakery</option><option>Grocery or supermarket</option><option>Juice or tea shop</option><option>Restaurant</option><option>Salon or beauty parlour</option><option>Clothing</option><option>Footwear</option><option>Opticals</option><option>Mobile shop</option><option>Books or stationery</option><option>Flowers or gifts</option><option>Furniture or home</option><option>Gym or fitness</option><option>Car or bike service</option><option>Something else</option></select>
-          <label for="area">Where is it?</label><input id="area" maxlength="60" placeholder="Area or road, town" />
-          <label for="mobile">Mobile number</label><input id="mobile" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" />
-          <fieldset id="pay"><legend>If it brings new customers, would you pay Rs 499 a month?</legend>
+              <h3 class="part">2. Your voucher</h3>
+              <p class="hint">This is what brings customers from the other shops to you.</p>
+              <label for="bill">Smallest bill to use it (Rs)</label><input id="bill" type="number" inputmode="numeric" min="1" step="1" placeholder="600" />
+              <label for="off">Discount you give (Rs)</label><input id="off" type="number" inputmode="numeric" min="1" step="1" placeholder="100" />
+              <label for="profit">From every Rs 100 of sales, how much is your profit? (Rs)</label><input id="profit" type="number" inputmode="decimal" min="1" max="100" step="any" placeholder="50" aria-describedby="profitHint" />
+              <small id="profitHint">Only used here to check you won't lose money. It is not sent. Not sure? Make a low guess.</small>
+              <label for="count">How many vouchers a month?</label><input id="count" type="number" inputmode="numeric" min="1" max="500" step="1" value="15" />
+            </div>
+            <div class="preview">
+              <div class="voucher" aria-hidden="true"><span id="vShop">Your shop</span><strong id="vOff">Rs 100 off</strong><span id="vBill">on a bill of Rs 600 or more</span></div>
+              <div class="answer" id="answer" role="status"></div>
+              <button type="button" class="link" id="useSafe" hidden></button>
+            </div>
+          </div>
+
+          <h3 class="part">3. Your details</h3>
+          <div class="pair">
+            <div><label for="shop">Shop name</label><input id="shop" maxlength="60" autocomplete="organization" /></div>
+            <div><label for="area">Road or area in Thiruvalla</label><input id="area" maxlength="60" /></div>
+            <div><label for="name">Your name</label><input id="name" maxlength="60" autocomplete="name" /></div>
+            <div><label for="mobile">Mobile number</label><input id="mobile" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" /></div>
+          </div>
+          <fieldset id="pay"><legend>After the free month it is Rs 499 a month. If it brings new customers, would you continue?</legend>
             <label><input type="radio" name="pay" value="Yes" /><span>Yes</span></label>
             <label><input type="radio" name="pay" value="Maybe" /><span>Maybe</span></label>
             <label><input type="radio" name="pay" value="No" /><span>No</span></label>
           </fieldset>
+
+          <h3 class="part">What you agree to</h3>
+          <ul class="rules">
+            <li>You accept your voucher from any customer whose code is valid, up to your monthly number.</li>
+            <li>Your staff type in the code and the bill amount.</li>
+            <li>The first 30 days are free. You pay only if you choose to continue, and you can leave at any time.</li>
+            <li>If you pay and get fewer than 5 new customers in a month, the next month is free.</li>
+            <li>Your place goes to the next shop if your voucher is off for 14 days.</li>
+          </ul>
           <div class="trap" aria-hidden="true"><label for="site">Leave this empty</label><input id="site" tabindex="-1" autocomplete="off" /></div>
-          <label class="ok"><input type="checkbox" id="ok" /><span>Joyal can call or WhatsApp me about Town Circle. Send these answers, and my voucher numbers if I filled them in.</span></label>
-          <button class="go" id="send">Ask to join</button>
+          <label class="ok"><input type="checkbox" id="ok" /><span>I run this shop and I agree. Joyal can save these details and call or WhatsApp me about Town Circle.</span></label>
+          <button class="go" id="send">Enrol my shop</button>
           <p id="note" role="status"></p>
         </form>
-        <p id="done" tabindex="-1" hidden></p>
+      </div>
+      <div id="done" tabindex="-1" hidden>
+        <h2 id="doneHead"></h2>
+        <p id="doneText"></p>
+        <div class="voucher"><span id="dShop"></span><strong id="dNo"></strong><span id="dVoucher"></span></div>
+        <h3 class="part">What happens next</h3>
+        <ol class="rules" id="nextSteps"></ol>
+        <a class="go" href="https://wa.me/?text=Ten%20shops%20in%20Thiruvalla%20are%20sending%20customers%20to%20each%20other.%20One%20place%20for%20each%20kind%20of%20shop%3A%20https%3A%2F%2Ftools.joyalvincent.com%2Ftown-circle%2F" target="_blank" rel="noopener">Tell another shop owner</a>
+        <p><button type="button" class="link" id="another">Enrol another shop</button></p>
       </div>
     </section>
 
@@ -95,6 +112,7 @@
       <details><summary>Who pays for the discount?</summary><p>The shop that accepts the voucher, because that shop gets the customer. No money moves between shops.</p></details>
       <details><summary>Can a customer use my voucher again and again?</summary><p>Each voucher costs them 150 coins, and you set how many you give in a month. When they finish, they finish.</p></details>
       <details><summary>Can customers turn coins into cash?</summary><p>No. Coins can't be bought, sold or paid out. They only unlock vouchers, and they expire after 90 days without a visit.</p></details>
+      <details><summary>What if my kind of shop is already taken?</summary><p>You can still enrol. You go on the waiting list, and I call you if the place opens or a second circle starts.</p></details>
       <details><summary>Do customers need an app?</summary><p>No. They scan a QR at your counter and a web page opens.</p></details>
       <details><summary>Do you give coins for Google reviews?</summary><p>No. Google doesn't allow rewards for reviews.</p></details>
     </section>

@@ -14,9 +14,9 @@ h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); }
 h3 { margin: 0 0 4px; font-size: 1.05rem; }
 p { margin: 12px 0 0; max-width: 60ch; color: var(--muted); }
 :focus-visible, fieldset input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
-.top, .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 56px; }
+
+.top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 56px; }
 .top { align-items: center; padding: 24px 0 8px; }
-.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
 .block { margin-top: 72px; }
 button, .go { font: inherit; cursor: pointer; }
 .go { display: inline-block; min-height: 50px; margin-top: 22px; padding: 12px 22px; border: 0; border-radius: 11px; background: var(--accent); color: #23150a; font-weight: 700; text-decoration: none; }
@@ -58,18 +58,34 @@ fieldset input:checked + span { background: var(--text); color: var(--bg); }
 .ok { display: flex; gap: 12px; align-items: flex-start; font-weight: 400; color: var(--muted); cursor: pointer; }
 .ok input { width: 22px; height: 22px; flex: none; margin: 1px 0 0; accent-color: var(--accent); }
 .trap { position: absolute; left: -9999px; }
-.answer { background: var(--surface); border-radius: 16px; padding: 26px; margin-top: 8px; }
-.answer p:first-child { margin-top: 0; }
-.answer strong { display: block; font: 700 clamp(1.7rem, 4vw, 2.2rem)/1.15 "Space Grotesk", sans-serif; letter-spacing: -.02em; color: var(--text); }
+.places { color: var(--text); font-weight: 600; }
+.places:empty { display: none; }
+.enrol { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 56px; align-items: start; }
+.part, fieldset.part legend { font: 700 1.2rem/1.3 "Space Grotesk", sans-serif; }
+.part { margin: 40px 0 0; }
+fieldset.part { margin-top: 28px; }
+fieldset.part legend { margin-bottom: 12px; }
+fieldset.part label { font: 600 .95rem/1.4 "Plus Jakarta Sans", sans-serif; }
+fieldset.part small { display: inline; margin: 0 0 0 6px; color: inherit; font-weight: 400; }
+fieldset label.taken span { color: var(--muted); border-style: dashed; }
+fieldset input:checked + span { color: var(--bg) !important; border-style: solid; }
+.hint { font-size: .92rem; margin-top: 10px; }
+.preview { position: sticky; top: 24px; }
+.voucher { max-width: 400px; padding: 24px 26px; border-radius: 16px; background: var(--accent); color: #23150a; overflow-wrap: anywhere; }
+.voucher span { display: block; font-weight: 600; }
+.voucher strong { display: block; margin: 4px 0; font: 700 2.3rem/1.1 "Space Grotesk", sans-serif; letter-spacing: -.02em; }
+.answer { margin-top: 18px; }
+.answer p { margin: 0; }
+.answer strong { display: block; margin-bottom: 4px; font-size: 1.1rem; }
 .answer.safe strong { color: var(--good); }
 .answer.risky strong { color: var(--bad); }
-dl { margin: 22px 0 0; }
-dt { font-weight: 700; }
-dd { margin: 2px 0 18px; color: var(--muted); max-width: 46ch; }
-#join form label:first-child { margin-top: 0; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+.rules { margin: 14px 0 0; padding-left: 1.2em; max-width: 65ch; color: var(--muted); }
+.rules li { margin-top: 8px; }
 #note:empty { display: none; }
 #note { color: var(--bad); }
-#done { margin: 0; padding: 26px; border-radius: 16px; background: var(--surface); color: var(--text); font-size: 1.1rem; }
+#done { outline: none; }
+#done .voucher { margin-top: 24px; }
 details { border-bottom: 1px solid var(--line); }
 details:first-of-type { margin-top: 16px; }
 summary { padding: 16px 0; font-weight: 600; cursor: pointer; }
@@ -79,10 +95,14 @@ details p { margin: 0 0 18px; }
 .notice div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .notice button { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: none; color: var(--text); font-weight: 600; }
 @media (max-width: 860px) {
-  .top, .split, .steps { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .top, .enrol, .steps { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .steps { gap: 20px; }
   .block { margin-top: 56px; }
   .notice { left: 1rem; max-width: none; }
+  .preview { position: static; }
+}
+@media (max-width: 560px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 380px) { .ring button { padding: 6px 7px; min-width: 52px; font-size: .8rem; } }
 @media (prefers-reduced-motion: no-preference) {
