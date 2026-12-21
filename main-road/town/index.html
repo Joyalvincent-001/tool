@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>What's On in Your Town: Shop Offers and Events | Main Road</title>
+  <meta name="description" content="Pick your town and see today's offers and events from local shops. Follow the shops you like. Free, no app needed." />
+  <link rel="canonical" href="https://tools.joyalvincent.com/main-road/town/" />
+  <meta name="theme-color" content="#0e4b38" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="top-bar">
+    <div class="wrap">
+      <a class="brand" href="../"><i aria-hidden="true"></i>Main Road</a>
+      <nav class="menu" aria-label="Main Road">
+        <a href="../#how">How it works</a><a href="./" aria-current="page">What's on</a><a href="../shops/">For shops</a><a href="../#pricing">Pricing</a>
+      </nav>
+      <a class="go" href="../card/">My coins</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="section" style="padding-top:48px">
+      <span class="kicker" id="kicker">Pick your town</span>
+      <h1 id="head">What's on near you</h1>
+      <div class="pick">
+        <div><label for="state">State</label><select id="state"></select></div>
+        <div><label for="district" id="districtLabel">District</label><select id="district"></select></div>
+        <div><label for="town" id="townLabel">Town</label><select id="town"></select></div>
+        <div id="otherBox"><label for="other">Town or village name</label><input id="other" maxlength="40" /></div>
+      </div>
+      <p id="status" role="status"></p>
+    </section>
+
+    <div id="board" hidden>
+      <section class="section" style="padding-top:44px">
+        <h2>Offers and events</h2>
+        <div class="filters" role="group" aria-label="Show">
+          <button type="button" id="showAll" aria-pressed="true">All shops</button>
+          <button type="button" id="showMine" aria-pressed="false">Shops I follow</button>
+        </div>
+        <ul class="posts" id="posts"></ul>
+        <div class="empty-box" id="noPosts" hidden><p id="noPostsText"></p></div>
+      </section>
+
+      <section class="section" style="padding-top:56px" id="coinBox" hidden>
+        <div class="tile" style="background:var(--gold);border:0">
+          <h2 style="font-size:1.8rem">The coin card is on in <span id="coinTown"></span></h2>
+          <p style="color:var(--text)">Start with 50 coins. Earn at one circle shop, save at another.</p>
+          <div class="actions"><a class="go dark" href="../card/">Get my coin card</a></div>
+        </div>
+      </section>
+
+      <section class="section" style="padding-top:56px">
+        <h2 id="shopsHead">Shops</h2>
+        <p>Follow a shop to see only its posts under "Shops I follow". Follows are saved on this phone only.</p>
+        <ul class="shops" id="shops"></ul>
+        <div class="empty-box" id="noShops" hidden>
+          <p>No shops are listed here yet. If you run one, listing is free and takes two minutes.</p>
+          <div class="actions"><a class="go" href="../shops/">List my shop free</a><a class="go line" id="share" target="_blank" rel="noopener" href="#">Tell a shop owner</a></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot"><div class="wrap"><span>Main Road is made by <a href="https://www.joyalvincent.com/">Joyal Vincent Kuriakose</a>. Every post is checked before it goes up. Something wrong? <a href="https://wa.me/918921537818?text=Hi%20Joyal%2C%20I%20want%20to%20report%20a%20post%20on%20Main%20Road.">Tell us</a></span><span><button type="button" class="link" id="trackChange">Tracking choice</button> · <a href="https://www.joyalvincent.com/privacy">Privacy</a></span></div></footer>
+  <div class="notice" id="trackNotice" role="region" aria-label="Tracking choice" hidden>
+    <p>We count visits and the choices people tap, without names, using Google Analytics. If you tap OK, you may also see Joyal's ads on Instagram and Facebook.</p>
+    <div><button type="button" data-choice="no">No thanks</button><button type="button" data-choice="yes">OK</button></div>
+  </div>
+  <script src="../../marketing-budget-calculator/track.js"></script>
+  <script src="../circle.js"></script>
+  <script src="../places.js"></script>
+  <script src="town.js"></script>
+</body>
+</html>

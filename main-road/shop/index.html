@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#0e4b38" />
+  <title>Main Road staff page</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="../circle.css" />
+</head>
+<body>
+  <header class="top-bar"><div class="wrap"><a class="brand" href="../"><i aria-hidden="true"></i>Main Road</a></div></header>
+  <main class="slim">
+    <section id="loading" style="padding-top:32px"><p role="status">Opening your shop...</p></section>
+    <section id="trouble" hidden><h1 id="troubleHead"></h1><p id="troubleText"></p><button class="go" id="retry">Try again</button></section>
+    <section id="shop" hidden style="padding-top:32px">
+      <h1 id="shopName" style="font-size:2.3rem"></h1>
+      <p id="shopVoucher"></p>
+      <div id="coinPart">
+      <p class="bad" id="shut"></p>
+      <form id="staffForm" novalidate autocomplete="off">
+        <label for="code">Customer's 6-digit code</label><input id="code" inputmode="numeric" maxlength="7" />
+        <label for="bill">Bill amount (Rs)</label><input id="bill" inputmode="numeric" maxlength="8" />
+        <small>Full bill, before any voucher. Leave out paise.</small>
+        <button class="go" id="confirm">Confirm</button>
+      </form>
+      <div id="result" role="status" tabindex="-1"></div>
+      <h2>Today</h2>
+      <p class="empty" id="noToday"></p>
+      <ul class="list" id="today"></ul>
+      <h2>This month</h2>
+      <dl class="figures" id="figures"></dl>
+      <h2>New customers</h2>
+      <p>Customers scan this once to get their coin card.</p>
+      <button type="button" class="second" id="qrBtn">Show the QR</button>
+      </div>
+      <h2>Post an offer or event</h2>
+      <p>It shows on your town's board after Joyal checks it, usually the same day. Up to 5 a week.</p>
+      <form id="postForm" novalidate>
+        <label for="title">What is it?</label><input id="title" maxlength="60" placeholder="Christmas cakes are in" />
+        <label for="details">More details (optional)</label><textarea id="details" maxlength="200" placeholder="1 kg plum cake Rs 450. Order by phone."></textarea>
+        <div class="pair">
+          <div><label for="day">Which day?</label><input id="day" type="date" /></div>
+          <div><label for="time">Time (optional)</label><input id="time" maxlength="20" placeholder="4:00 pm" /></div>
+        </div>
+        <button class="go" id="postBtn">Send for checking</button>
+        <p id="postNote" role="status"></p>
+      </form>
+      <h2>Your posts</h2>
+      <p class="empty" id="noPosts"></p>
+      <ul class="list" id="posts"></ul>
+    </section>
+  </main>
+  <dialog id="qrBox" aria-labelledby="qrHead"><h2 id="qrHead">Scan to get your coin card</h2><div id="qr"></div><p>You start with 50 coins.</p><button type="button" id="qrClose">Close</button></dialog>
+  <script src="../../smart-qr/vendor/qrcode.js"></script>
+  <script src="../circle.js"></script>
+  <script src="shop.js"></script>
+</body>
+</html>

@@ -1,10 +1,11 @@
 (function () {
-    const { $, el, rs, call, show, busy, when } = window.Circle, KEY = 'jv-circle-card';
+    const { $, el, rs, call, show, busy, when } = window.Circle, KEY = 'jv-main-road-card';
     let key = window.Circle.key(KEY), live = null, card = null;
-    const from = (location.search.match(/TC-\d{3,}/) || [''])[0];       // which shop's counter QR was scanned
+    const from = (location.search.match(/S-\d{4,}/) || [''])[0];       // which shop's counter QR was scanned
     const SAY = {
         network: 'No answer. Check your internet and try again.',
-        closed: 'Town Circle is not open right now. Your coins are safe.',
+        closed: 'Coins are not on in this town right now. Your coins are safe.',
+        'other town': 'This shop is in a different town. Your card works only in its own town.',
         coins: 'You need 150 coins for a voucher.',
         'same shop': 'You earned your last coins at this shop. Visit another shop first.',
         finished: 'This shop has no vouchers left this month.',
@@ -33,7 +34,8 @@
     }
     function draw() {
         const c = card, ready = c.coins >= c.need;
-        $('who').textContent = c.name; $('cardNo').textContent = c.no; $('coins').textContent = c.coins;
+        $('who').textContent = `${c.name}, ${c.town}`;
+        $('boardLink').textContent = `See what's on in ${c.town}`; $('boardLink').href = '../town/?' + new URLSearchParams({ state: c.state, district: c.district, town: c.town }); $('cardNo').textContent = c.no; $('coins').textContent = c.coins;
         $('need').textContent = ready ? 'coins. You can use a voucher now.' : `coins. ${c.need - c.coins} more for a voucher.`;
         $('meter').style.width = Math.min(100, c.coins / c.need * 100) + '%';
         $('earn').disabled = !c.open; $('cardNote').textContent = c.open ? '' : SAY.closed;
@@ -63,8 +65,11 @@
         const bad = !name ? ['name', 'Enter your name.'] : !/^[6-9]\d{9}$/.test(mobile) ? ['mobile', 'Enter a 10 digit Indian mobile number.'] : !$('ok').checked ? ['ok', 'Tick the box to get your card.'] : null;
         if (bad) { $(bad[0]).focus(); $('joinNote').textContent = bad[1]; return; }
         $('joinNote').textContent = '';
-        const r = await busy($('joinBtn'), 'Making your card...', () => call('join', { name, mobile, from, consent: true }));
-        if (!r.ok) { $('joinNote').textContent = r.error === 'closed' ? 'Town Circle hasn\'t started yet. Please come back when your shop tells you it is open.' : say(r.error); return; }
+        const p = from ? null : place.value();
+        if (!from && !p) { $('district').focus(); $('joinNote').textContent = 'Choose your town.'; return; }
+        const r = await busy($('joinBtn'), 'Making your card...', () => call('join', { name, mobile, from, ...(p || {}), consent: true }));
+        if (!r.ok) { $('joinNote').textContent = r.error === 'closed' ? 'Coins haven\'t started in this town yet. Please come back when a shop tells you it is open.' : say(r.error); return; }
+        if (p) window.Places.saved.set(p);
         key = r.key; try { localStorage.setItem(KEY, key); } catch {}
         show('loading'); await load(); scrollTo(0, 0);
     });
@@ -104,5 +109,12 @@
         try { await navigator.clipboard.writeText(link); $('copy').textContent = 'Copied'; setTimeout(() => { $('copy').textContent = 'Copy my card link'; }, 2500); } catch { prompt('Copy this link and keep it private:', link); }
     });
     addEventListener('hashchange', () => { const k = window.Circle.key(KEY); if (k !== key) { key = k; card = null; show('loading'); load(); } });
+    // Join: a QR from a shop counter brings its town; otherwise the customer picks one.
+    const place = window.Places.picker({ state: 'state', district: 'district', town: 'town', other: 'other', otherBox: 'otherBox' }, null, { kerala: true });
+    if (window.Places.saved.get()) place.set(window.Places.saved.get());
+    if (from) {
+        $('joinPlace').hidden = true;
+        window.Circle.get({ shop: from }).then(r => { if (r.ok) $('joinHead').textContent = `Earn coins at shops in ${r.shop.town}`; });
+    }
     load();
 })();

@@ -1,5 +1,5 @@
 (function () {
-    const { $, el, rs, call, show, busy, time } = window.Circle, KEY = 'jv-circle-shop';
+    const { $, el, rs, call, show, busy, time } = window.Circle, KEY = 'jv-main-road-shop-staff';
     let key = window.Circle.key(KEY), shop = null, pending = null;
     const SAY = {
         network: 'No answer. Look under Today before you try again. If the visit is there, it is saved.',
@@ -10,7 +10,9 @@
         coins: 'This customer does not have enough coins for a voucher.',
         finished: 'You have given all your vouchers for this month.',
         'own shop': 'The shop owner\'s own card can\'t be used here.',
-        closed: 'Town Circle is not open right now.',
+        closed: 'Coins are not on in your town yet. You can still post offers below.',
+        'other town': 'This card is from a different town. It works only in its own town.',
+        week: 'You have sent 5 posts this week. Please wait a few days.',
         'no shop': 'This staff link has stopped working. Call Joyal: 89215 37818.',
         details: 'Check the code and the bill amount.',
         visit: 'This visit can\'t be undone. It may be undone already.',
@@ -28,7 +30,11 @@
         }
         shop = r;
         $('shopName').textContent = r.name;
-        $('shopVoucher').textContent = `Your voucher: ${rs(r.off)} off a bill of ${rs(r.bill)} or more.`;
+        $('noPosts').textContent = r.posts.length ? '' : 'No posts yet.';
+        $('posts').replaceChildren(...r.posts.map(p => { const li = el('li'), box = el('div'); box.append(el('b', p.title), el('small', p.day + (p.time ? ', ' + p.time : ''))); li.append(box, el('b', p.status)); return li; }));
+        $('coinPart').hidden = !r.circle;
+        if (!r.circle) { $('shopVoucher').textContent = `Free listing in ${r.town}.`; $('shut').textContent = ''; return show('shop'); }
+        $('shopVoucher').textContent = `Coin circle, ${r.town}. Your voucher: ${rs(r.off)} off a bill of ${rs(r.bill)} or more.`;
         $('shut').textContent = r.open ? '' : SAY.closed; $('confirm').disabled = !r.open;
         $('noToday').textContent = r.today.length ? '' : 'No visits yet today.';
         $('today').replaceChildren(...r.today.map(v => {
@@ -76,11 +82,23 @@
     });
     $('retry').addEventListener('click', () => { show('loading'); load(); });
     $('qrBtn').addEventListener('click', () => {
-        const q = qrcode(0, 'M'); q.addData(`https://tools.joyalvincent.com/town-circle/card/?${shop.no}`); q.make();
+        const q = qrcode(0, 'M'); q.addData(`https://tools.joyalvincent.com/main-road/card/?${shop.no}`); q.make();
         $('qr').innerHTML = q.createSvgTag({ scalable: true, margin: 2 }); $('qrBox').showModal();
     });
     $('qrClose').addEventListener('click', () => $('qrBox').close());
     document.addEventListener('visibilitychange', () => { if (!document.hidden && shop && !pending) load(); });
     addEventListener('hashchange', () => { key = window.Circle.key(KEY); shop = null; show('loading'); load(); });
+    const today = new Date(Date.now() + 198e5).toISOString().slice(0, 10);
+    $('day').min = today; $('day').max = new Date(Date.now() + 198e5 + 30 * 864e5).toISOString().slice(0, 10); $('day').value = today;
+    $('postForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        if ($('postBtn').disabled) return;
+        const title = $('title').value.trim(), day = $('day').value;
+        if (title.length < 4) { $('title').focus(); $('postNote').textContent = 'Write what it is, in at least 4 letters.'; return; }
+        if (!day || day < $('day').min || day > $('day').max) { $('day').focus(); $('postNote').textContent = 'Choose a day in the next 30 days.'; return; }
+        const r = await busy($('postBtn'), 'Sending...', () => call('post', { key, title, day, details: $('details').value.trim(), time: $('time').value.trim() }));
+        if (!r.ok) { $('postNote').textContent = say(r); return; }
+        $('postForm').reset(); $('day').value = today; $('postNote').textContent = 'Sent. It goes live after a quick check.'; load();
+    });
     load();
 })();

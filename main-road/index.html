@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Main Road: Today's Offers and Events From Shops in Your Town</title>
+  <meta name="description" content="See what's on in your town today: offers and events from local shops. Follow the shops you like, earn coins at one shop and save at another. Free for customers and free for shops to list. Starting in Kerala." />
+  <link rel="canonical" href="https://tools.joyalvincent.com/main-road/" />
+  <meta property="og:title" content="Main Road: your town's shops, live" />
+  <meta property="og:description" content="Today's offers and events from shops in your town, and one coin card that works across them. Starting in Kerala." />
+  <meta name="theme-color" content="#0e4b38" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top-bar">
+    <div class="wrap">
+      <a class="brand" href="./"><i aria-hidden="true"></i>Main Road</a>
+      <nav class="menu" aria-label="Main Road">
+        <a href="#how">How it works</a><a href="town/">What's on</a><a href="shops/">For shops</a><a href="#pricing">Pricing</a>
+      </nav>
+      <a class="go" href="shops/">Add your shop</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap hero">
+      <div>
+        <span class="kicker">Shops · Offers · Coins</span>
+        <h1>Your town's main road, <em>live on your phone.</em></h1>
+        <p class="lead">See today's offers and events from shops in your town. Follow the ones you like, with no feed choosing for you. Earn coins at one shop and save at another.</p>
+        <div class="actions">
+          <a class="go" href="town/">See what's on near you</a>
+          <a class="go line" href="shops/">List your shop free</a>
+        </div>
+        <p class="small-print">Starting in Kerala, town by town. Run a traders' group or town association? <a href="#towns-plan">See the town plan</a></p>
+      </div>
+      <div class="phone" aria-labelledby="phoneHead">
+        <header><span>MAIN ROAD</span><span class="live">Live</span></header>
+        <h2 id="phoneHead">What's on today</h2>
+        <p class="where" id="phoneWhere">Example: Thiruvalla, Pathanamthitta</p>
+        <ul id="phoneList"></ul>
+        <a class="coin-row" href="card/"><span>My coins</span><span>50 to start</span></a>
+      </div>
+    </section>
+
+    <section class="wrap section" id="liveTowns" hidden>
+      <span class="kicker">Open now</span>
+      <h2>Towns on Main Road</h2>
+      <div class="towns" id="townList"></div>
+    </section>
+
+    <section class="wrap section" id="how">
+      <span class="kicker">How it works</span>
+      <h2>Find it. Follow it. Go.</h2>
+      <div class="grid3">
+        <div class="tile"><span class="num">01</span><h3>See what's on</h3><p>Pick your town and see today's offers, new stock and events from local shops. Every post is checked by a person before it goes up.</p></div>
+        <div class="tile"><span class="num">02</span><h3>Follow your shops</h3><p>Tap Follow on the shops you like and see only theirs. Nothing is pushed on you, and there's no app to install.</p></div>
+        <div class="tile"><span class="num">03</span><h3>Earn and save</h3><p>Pay at a coin shop and earn coins. Spend them on a discount at a different kind of shop in your town.</p></div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap split">
+        <div>
+          <span class="kicker">The coin card</span>
+          <h2>Pay at one shop. Save at the next.</h2>
+          <p class="lead">In each town, up to ten shops of different kinds share one coin card. A bakery sends its customers to the salon, the salon sends them to the optician, and so on around the town.</p>
+          <ul class="ticks">
+            <li>50 coins to start, then 1 coin for every Rs 10 you pay</li>
+            <li>150 coins unlock a discount at another shop in the circle</li>
+            <li>A 6-digit code at the counter. No app, no plastic card</li>
+          </ul>
+        </div>
+        <div class="demo" role="group" aria-labelledby="demoTitle">
+          <h3 id="demoTitle">Try it: tap a shop to buy there</h3>
+          <p id="say" role="status">Tap any shop to buy something there.</p>
+          <div class="ring" id="ring">
+            <svg viewBox="0 0 340 400" aria-hidden="true"><ellipse cx="170" cy="200" rx="132" ry="172" /><path id="trip" d="" /></svg>
+            <div class="purse"><strong id="coins">50</strong><span>coins</span><div class="meter"><i id="meter"></i></div><small id="left"></small></div>
+          </div>
+          <p class="tip">Example shops and bills. <button type="button" class="link" id="again">Start again</button></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section">
+      <span class="kicker">For local shops</span>
+      <h2>Two ways to be on Main Road</h2>
+      <div class="grid2">
+        <div class="tile">
+          <span class="tag">Free</span>
+          <h3 style="margin-top:12px">Free listing</h3>
+          <p>Your shop in your town's list, and you can post offers and events. People who follow you see them.</p>
+          <ul class="ticks"><li>Any kind of shop, any number per town</li><li>Up to 5 posts a week, checked before they go up</li><li>Post from one private link on any phone</li></ul>
+        </div>
+        <div class="tile">
+          <span class="tag hot">10 places per town</span>
+          <h3 style="margin-top:12px">Coin circle</h3>
+          <p>Everything in the free listing, plus new customers sent by the other shops in your town's circle.</p>
+          <ul class="ticks"><li>One shop of each kind, so no rival in your circle</li><li>You choose your own voucher and monthly limit</li><li>A monthly note of new customers and their bills</li></ul>
+        </div>
+      </div>
+      <div class="actions"><a class="go" href="shops/">Add your shop</a><a class="go line" href="shops/#places">See open places</a></div>
+    </section>
+
+    <section class="wrap section">
+      <span class="kicker">Behind the board</span>
+      <h2>Who does what</h2>
+      <p>The board looks simple for customers on purpose. Behind it, shops send what's real, a person checks it, and the town sees it.</p>
+      <div class="grid4">
+        <div class="tile"><span class="tag">Before</span><h3 style="margin-top:12px">Shop</h3><p>Sends an offer or event from its staff link: what, which day, what time.</p></div>
+        <div class="tile"><span class="tag">Before</span><h3 style="margin-top:12px">Main Road</h3><p>Checks it's real and fair, then puts it live. Nothing posts itself.</p></div>
+        <div class="tile"><span class="tag">During</span><h3 style="margin-top:12px">Customer and staff</h3><p>The customer shows a code. Staff type it with the bill. Coins move in seconds.</p></div>
+        <div class="tile"><span class="tag">After</span><h3 style="margin-top:12px">Shop</h3><p>Sees real numbers: new customers, bills and discount given. No guesses.</p></div>
+      </div>
+    </section>
+
+    <section class="band" id="towns-plan">
+      <div class="wrap split">
+        <div>
+          <span class="kicker">Main Road Night</span>
+          <h2>Every town starts with one evening.</h2>
+          <p class="lead">When a town's circle is ready, we start it with one evening when every circle shop runs an offer at the same time. Coin cards are given out on the street, and the town board shows every stop live.</p>
+          <p>Traders' groups, merchants' associations and town bodies can run Main Road under their own name, with their own list of shops.</p>
+          <div class="actions"><a class="go" href="https://wa.me/918921537818?text=Hi%20Joyal%2C%20I%20would%20like%20to%20talk%20about%20Main%20Road%20for%20our%20town." target="_blank" rel="noopener">Plan one for your town</a></div>
+        </div>
+        <ul class="ticks">
+          <li>A live list of every shop on your main road</li>
+          <li>Offers and events checked and posted for you</li>
+          <li>A coin circle that keeps spending inside the town</li>
+          <li>Simple monthly numbers for your members</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap section" id="pricing">
+      <span class="kicker">Pricing</span>
+      <h2>Free to be part of your town</h2>
+      <div class="grid4">
+        <div class="tile price"><h3>Customers</h3><strong>Free</strong><ul class="ticks"><li>The town board</li><li>Follow shops</li><li>The coin card</li></ul><a class="go line" href="town/">See what's on</a></div>
+        <div class="tile price"><h3>Shops: listing</h3><strong>Free</strong><ul class="ticks"><li>Your shop in the town list</li><li>Post offers and events</li><li>No fee, no card needed</li></ul><a class="go line" href="shops/">List my shop</a></div>
+        <div class="tile price best"><h3>Shops: coin circle</h3><strong>Rs 499<small style="font-size:1rem"> a month</small></strong><ul class="ticks"><li>First 30 days free</li><li>Next month free if fewer than 5 new customers</li><li>Leave any time</li></ul><a class="go" href="shops/">Hold my place</a></div>
+        <div class="tile price"><h3>Towns and trader groups</h3><strong>Custom</strong><ul class="ticks"><li>Your own name on it</li><li>Your members' shops</li><li>A launch evening</li></ul><a class="go line" href="#towns-plan">Ask about it</a></div>
+      </div>
+    </section>
+
+    <section class="wrap section">
+      <span class="kicker">Your turn</span>
+      <h2>Pick a path</h2>
+      <p>We open town by town, starting in Kerala. Other states can join the waiting list now.</p>
+      <div class="actions"><a class="go" href="town/">I'm a customer</a><a class="go dark" href="shops/">I run a shop</a><a class="go line" href="#towns-plan">I run a traders' group</a></div>
+    </section>
+
+    <section class="wrap section">
+      <span class="kicker">Questions</span>
+      <h2>Quick answers</h2>
+      <details><summary>What is Main Road?</summary><p>One page for each town that shows what local shops are offering today and this week, plus a coin card that works across ten shops in that town.</p></details>
+      <details><summary>Is this a social media feed?</summary><p>No. There are no likes, no ads to buy and no algorithm. You see the posts for your town, or only the shops you follow.</p></details>
+      <details><summary>Do I need an app?</summary><p>No. It works in your phone's browser. Your coin card is a private link saved on your phone.</p></details>
+      <details><summary>Which towns are live?</summary><p>We are starting in Kerala and open one town at a time, when enough shops have joined. Shops in other states can join the waiting list.</p></details>
+      <details><summary>Can coins be turned into cash?</summary><p>No. Coins can't be bought, sold or paid out. They only unlock a discount at a shop in your town's circle, and they run out after 90 days without a visit.</p></details>
+      <details><summary>Who pays for the discount?</summary><p>The shop that accepts the voucher, because it gets a new customer. No money moves between shops.</p></details>
+    </section>
+  </main>
+
+  <footer class="foot"><div class="wrap"><span>Main Road is made by <a href="https://www.joyalvincent.com/">Joyal Vincent Kuriakose</a>. <a href="../">More free tools</a></span><span><button type="button" class="link" id="trackChange">Tracking choice</button> · <a href="https://www.joyalvincent.com/privacy">Privacy</a></span></div></footer>
+
+  <div class="notice" id="trackNotice" role="region" aria-label="Tracking choice" hidden>
+    <p>We count visits and the choices people tap, without names, using Google Analytics. If you tap OK, you may also see Joyal's ads on Instagram and Facebook.</p>
+    <div><button type="button" data-choice="no">No thanks</button><button type="button" data-choice="yes">OK</button></div>
+  </div>
+  <script src="../marketing-budget-calculator/track.js"></script>
+  <script src="circle.js"></script>
+  <script src="places.js"></script>
+  <script src="rules.js"></script>
+  <script src="home.js"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-/* Shared by the customer card and the staff page. No tracking on these two pages. */
+/* Shared by every Main Road page. The card and staff pages load no tracking. */
 (function () {
     const API = location.hostname === 'localhost' ? '/api' : 'https://script.google.com/macros/s/AKfycbz-0T4x5jMPrrDQ_7CzxX2n8yAqHNwXoc1JVSwPBNyBFs9nUiFY860gfXYO4726nqEd/exec';
     const $ = id => document.getElementById(id);
@@ -6,13 +6,20 @@
     window.Circle = {
         $, el,
         rs: n => 'Rs ' + Number(n).toLocaleString('en-IN'),
-        async call(job, data, wait = 30000) {
+        // Public side only: shops, live posts and open places for one town, or the list of live towns.
+        async get(params = {}, wait = 20000) {
+            const stop = new AbortController(), timer = setTimeout(() => stop.abort(), wait);
+            try { return await (await fetch(API + '?' + new URLSearchParams(params), { signal: stop.signal })).json(); }
+            catch { return { ok: false, error: 'network' }; } finally { clearTimeout(timer); }
+        },
+        async send(data, wait = 30000) {
             const stop = new AbortController(), timer = setTimeout(() => stop.abort(), wait);
             try {
-                const res = await fetch(API, { method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ form: 'card', job, ...data }) });
+                const res = await fetch(API, { method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) });
                 return await res.json();
             } catch { return { ok: false, error: 'network' }; } finally { clearTimeout(timer); }
         },
+        call(job, data, wait) { return window.Circle.send({ form: 'card', job, ...data }, wait); },
         // The secret part of a link is kept on this phone and taken out of the address bar.
         key(name) {
             const given = location.hash.slice(1);

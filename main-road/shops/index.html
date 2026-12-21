@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>For Shops: List Free, Post Offers, Join the Coin Circle | Main Road</title>
+  <meta name="description" content="List your shop free in your town on Main Road and post offers and events. Or take one of ten coin circle places in your town and get customers sent by other shops. Starting in Kerala." />
+  <link rel="canonical" href="https://tools.joyalvincent.com/main-road/shops/" />
+  <meta name="theme-color" content="#0e4b38" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="top-bar">
+    <div class="wrap">
+      <a class="brand" href="../"><i aria-hidden="true"></i>Main Road</a>
+      <nav class="menu" aria-label="Main Road">
+        <a href="../#how">How it works</a><a href="../town/">What's on</a><a href="./" aria-current="page">For shops</a><a href="../#pricing">Pricing</a>
+      </nav>
+      <a class="go" href="#enrol">Add your shop</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap hero" style="grid-template-columns:minmax(0,1fr)">
+      <div>
+        <span class="kicker">For local shops</span>
+        <h1>Be seen on your town's <em>main road.</em></h1>
+        <p class="lead">List your shop and post your offers where people in your town look. No ads to buy and no algorithm to fight. People who follow you see what you post.</p>
+        <div class="actions"><a class="go" href="#enrol">Add your shop</a><a class="go line" href="#steps">How it works</a></div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="steps">
+      <span class="kicker">Two steps, no sales call</span>
+      <h2>What happens when you join</h2>
+      <div class="grid2">
+        <div class="tile"><span class="num">01</span><h3>List your shop, free</h3><p>Your name, kind of shop, town and road. We check the shop is real, then it shows in your town's list. You get a private staff link.</p></div>
+        <div class="tile"><span class="num">02</span><h3>Post an offer or event</h3><p>A special, new stock, a class, a sale. Send it from your staff link and we check it before it goes live. Up to 5 posts a week.</p></div>
+      </div>
+      <p>A listing makes you findable. The <b>coin circle</b> goes one step further: ten shops of different kinds in one town send customers to each other with a shared coin card.</p>
+    </section>
+
+    <section class="wrap section">
+      <span class="kicker">Built for every main road</span>
+      <h2>What shops post</h2>
+      <div class="grid3">
+        <div class="tile"><h3>Bakeries and tea shops</h3><p>Evening snack combos, fresh cakes, festival orders.</p></div>
+        <div class="tile"><h3>Textiles and footwear</h3><p>New stock, school season, wedding collections, sale days.</p></div>
+        <div class="tile"><h3>Salons and beauty parlours</h3><p>Bridal trial days, weekday offers, a new stylist.</p></div>
+        <div class="tile"><h3>Restaurants</h3><p>Today's special, lunch thali, Sunday menu.</p></div>
+        <div class="tile"><h3>Gyms, classes and tuition</h3><p>New batches, free trial week, exam season classes.</p></div>
+        <div class="tile"><h3>Opticals, mobiles, electronics</h3><p>Eye check camps, exchange offers, new models in.</p></div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap split">
+        <div>
+          <span class="kicker">Why it works</span>
+          <h2>People choose to hear from you</h2>
+        </div>
+        <ul class="ticks">
+          <li>Everyone who follows you chose to. No bought lists, no cold messages.</li>
+          <li>Your post shows because it's real and checked, not because you paid to boost it.</li>
+          <li>Your listing and your posts sit in one place for your whole town.</li>
+          <li>In the coin circle, nine other shops send you customers who have never been in.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap section" id="enrol">
+      <div id="enrolBox">
+        <span class="kicker">Two minutes</span>
+        <h2>Add your shop</h2>
+        <p>There is nothing to pay now.</p>
+        <form id="form" novalidate>
+          <fieldset class="part plans" id="plan"><legend>1. How do you want to join?</legend>
+            <label><input type="radio" name="plan" value="list" /><span><b>Free listing</b>Your shop in the town list, plus offers and events.<em>Free</em></span></label>
+            <label><input type="radio" name="plan" value="circle" /><span><b>Coin circle</b>Listing and posts, plus customers sent by other circle shops.<em>30 days free, then Rs 499 a month</em></span></label>
+          </fieldset>
+
+          <h3 class="part" id="places">2. Where is your shop?</h3>
+          <div class="pair">
+            <div><label for="state">State</label><select id="state"></select></div>
+            <div><label for="district" id="districtLabel">District</label><select id="district"></select></div>
+            <div><label for="town" id="townLabel">Town</label><select id="town"></select></div>
+            <div id="otherBox"><label for="other">Town or village name</label><input id="other" maxlength="40" /></div>
+            <div><label for="area">Road or area</label><input id="area" maxlength="60" placeholder="MC Road" /></div>
+          </div>
+          <p class="hint" id="outside" hidden>We're starting in Kerala. Shops in other states go on the waiting list, and we call you when your town opens.</p>
+          <p class="places" id="placesNote" role="status"></p>
+
+          <fieldset class="part" id="kinds"><legend>3. What kind of shop is it?</legend></fieldset>
+          <p class="hint">Not in the list? <a href="https://wa.me/918921537818?text=Hi%20Joyal%2C%20my%20kind%20of%20shop%20is%20not%20in%20the%20Main%20Road%20list." target="_blank" rel="noopener">Ask on WhatsApp</a></p>
+
+          <div id="voucherPart" hidden>
+            <h3 class="part">4. Your voucher</h3>
+            <p class="hint">This is what brings customers from the other circle shops to you.</p>
+            <div class="enrol">
+              <div>
+                <label for="bill">Smallest bill to use it (Rs)</label><input id="bill" type="number" inputmode="numeric" min="1" step="1" placeholder="600" />
+                <label for="off">Discount you give (Rs)</label><input id="off" type="number" inputmode="numeric" min="1" step="1" placeholder="100" />
+                <label for="profit">From every Rs 100 of sales, how much is your profit? (Rs)</label><input id="profit" type="number" inputmode="decimal" min="1" max="100" step="any" placeholder="50" aria-describedby="profitHint" />
+                <small id="profitHint">Only used here to check you won't lose money. It is not sent. Not sure? Make a low guess.</small>
+                <label for="count">How many vouchers a month?</label><input id="count" type="number" inputmode="numeric" min="1" max="500" step="1" value="15" />
+              </div>
+              <div class="preview">
+                <div class="voucher" aria-hidden="true"><span id="vShop">Your shop</span><strong id="vOff">Rs 100 off</strong><span id="vBill">on a bill of Rs 600 or more</span></div>
+                <div class="answer" id="answer" role="status"></div>
+                <button type="button" class="link" id="useSafe" hidden></button>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="part" id="detailsHead">4. Your details</h3>
+          <div class="pair">
+            <div><label for="shop">Shop name</label><input id="shop" maxlength="60" autocomplete="organization" /></div>
+            <div><label for="about">One line about your shop (optional)</label><input id="about" maxlength="120" placeholder="Fresh cakes and snacks since 1998" /></div>
+            <div><label for="name">Your name</label><input id="name" maxlength="60" autocomplete="name" /></div>
+            <div><label for="mobile">Mobile number</label><input id="mobile" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" /></div>
+          </div>
+          <fieldset id="pay" hidden><legend>After the free month the coin circle is Rs 499 a month. If it brings new customers, would you continue?</legend>
+            <label><input type="radio" name="pay" value="Yes" /><span>Yes</span></label>
+            <label><input type="radio" name="pay" value="Maybe" /><span>Maybe</span></label>
+            <label><input type="radio" name="pay" value="No" /><span>No</span></label>
+          </fieldset>
+
+          <h3 class="part">What you agree to</h3>
+          <ul class="rules" id="rules"></ul>
+          <div class="trap" aria-hidden="true"><label for="site">Leave this empty</label><input id="site" tabindex="-1" autocomplete="off" /></div>
+          <label class="ok"><input type="checkbox" id="ok" /><span>I run this shop and I agree. Joyal can save these details, show the shop name, kind and area on Main Road, and call or WhatsApp me about it.</span></label>
+          <button class="go" id="send">Add my shop</button>
+          <p id="note" role="status"></p>
+        </form>
+      </div>
+      <div id="done" tabindex="-1" hidden>
+        <h2 id="doneHead"></h2>
+        <p id="doneText"></p>
+        <div class="voucher"><span id="dShop"></span><strong id="dNo"></strong><span id="dPlan"></span></div>
+        <h3 class="part">What happens next</h3>
+        <ol class="rules" id="nextSteps"></ol>
+        <div class="actions"><a class="go" id="tellOwner" target="_blank" rel="noopener" href="#">Tell another shop owner</a></div>
+        <p><button type="button" class="link" id="another">Add another shop</button></p>
+      </div>
+    </section>
+
+    <section class="wrap section">
+      <span class="kicker">Questions</span>
+      <h2>Questions shop owners ask</h2>
+      <details><summary>Is it free to be listed?</summary><p>Yes. A listing and posting offers are free. Only the coin circle costs Rs 499 a month, after 30 free days.</p></details>
+      <details><summary>What's the difference between a listing and the coin circle?</summary><p>A listing makes you findable and lets you post. A coin circle shop also accepts and gives coins, so customers of the other nine circle shops in your town come to you for your voucher.</p></details>
+      <details><summary>Who pays for the voucher discount?</summary><p>The shop that accepts the voucher, because that shop gets the customer. No money moves between shops.</p></details>
+      <details><summary>What if my kind of shop is taken in my town's circle?</summary><p>You can still list free, or join the circle's waiting list. We call you if the place opens or a second circle starts in your town.</p></details>
+      <details><summary>How long until my post goes live?</summary><p>A person checks each post, usually the same day. Posts that are untrue or unfair to customers are not put up.</p></details>
+      <details><summary>Do my customers need an app?</summary><p>No. They open a web page. Coin cards start from the QR at a circle shop's counter.</p></details>
+      <details><summary>Do you give coins for Google reviews?</summary><p>No. Google doesn't allow rewards for reviews.</p></details>
+    </section>
+  </main>
+
+  <footer class="foot"><div class="wrap"><span>Main Road is made by <a href="https://www.joyalvincent.com/">Joyal Vincent Kuriakose</a>. <a href="../">Main Road home</a></span><span><button type="button" class="link" id="trackChange">Tracking choice</button> · <a href="https://www.joyalvincent.com/privacy">Privacy</a></span></div></footer>
+  <div class="notice" id="trackNotice" role="region" aria-label="Tracking choice" hidden>
+    <p>We count visits and the choices people tap, without names, using Google Analytics. If you tap OK, you may also see Joyal's ads on Instagram and Facebook.</p>
+    <div><button type="button" data-choice="no">No thanks</button><button type="button" data-choice="yes">OK</button></div>
+  </div>
+  <script src="../../marketing-budget-calculator/track.js"></script>
+  <script src="../circle.js"></script>
+  <script src="../places.js"></script>
+  <script src="../rules.js"></script>
+  <script src="shops.js"></script>
+</body>
+</html>
