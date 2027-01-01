@@ -163,7 +163,7 @@ function renderCompetitors() {
           <div class="comp-meta">
             <span>ARP: <strong>${c.arp !== null ? c.arp.toFixed(2) : 'N/A'}</strong></span>
             <span>ATRP: <strong>${c.atrp.toFixed(2)}</strong></span>
-            ${c.rating != null ? `<span>★ ${c.rating} (${c.reviews ?? 0})</span>` : ''}
+            ${c.rating != null ? `<span>★ ${Number(c.rating) || 0} (${Number(c.reviews) || 0})</span>` : ''}
           </div>
         </div>
       `;
@@ -195,13 +195,13 @@ function renderPinSerp(pin) {
       const isTarget = isTargetBusinessMatch(currentScan.target, item);
       return `
         <div class="serp-item ${isTarget ? 'is-target' : ''}">
-          <span class="rank-dot" style="background:${st.bg};color:${st.text};border:1px solid ${st.border}">${rank}</span>
+          <span class="rank-dot" style="background:${st.bg};color:${st.text};border:1px solid ${st.border}">${Number(rank) || ''}</span>
           <div>
             <div style="font-weight:700;font-size:0.83rem;">
               ${escapeHtml(item.name)}${isTarget ? '<span class="badge-you">TARGET</span>' : ''}
             </div>
             <div class="muted" style="font-size:0.74rem;">
-              ${item.rating != null ? `★ ${item.rating} (${item.reviews ?? 0}) · ` : ''}${escapeHtml(item.category || 'Local Business')}
+              ${item.rating != null ? `★ ${Number(item.rating) || 0} (${Number(item.reviews) || 0}) · ` : ''}${escapeHtml(item.category || 'Local Business')}
             </div>
           </div>
         </div>
