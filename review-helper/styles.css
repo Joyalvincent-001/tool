@@ -1,0 +1,32 @@
+/* Only what the shared tool styles (../marketing-budget-calculator/styles.css) do not already have */
+.jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1.25rem; }
+.jump a { display: grid; place-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--border-hover); border-radius: 22px; background: #fff; color: var(--text-primary); font-size: 0.88rem; font-weight: 600; text-decoration: none; }
+.jump a:hover { border-color: var(--accent-emerald); color: var(--accent-emerald); }
+.tool { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.75rem; align-items: start; }
+.tool > header { grid-column: 1 / -1; }
+.tool > header h2 { font-size: 1.45rem; }
+.tool > header p { color: var(--text-secondary); font-size: 0.95rem; }
+.tool form, .out { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+.field small { color: var(--text-muted); font-weight: 400; }
+.input-wrapper input, .out textarea { font-size: 1rem; }
+.big { font-family: 'Space Grotesk', sans-serif; font-size: 3.25rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.facts { list-style: none; display: flex; flex-direction: column; }
+.facts li { padding: 0.7rem 0; border-top: 1px solid var(--border-color); font-size: 0.92rem; color: var(--text-secondary); }
+.facts b { color: var(--text-primary); }
+.out textarea { width: 100%; font-family: inherit; line-height: 1.6; padding: 0.9rem 1rem; border: 1px solid var(--border-hover); border-radius: var(--radius-sm); color: var(--text-primary); background: #fff; resize: vertical; }
+.out textarea:focus { outline: 2px solid var(--accent-emerald); outline-offset: 1px; }
+.buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.copied { font-size: 0.85rem; font-weight: 600; color: var(--accent-emerald); min-height: 1.4em; }
+.tip { font-size: 0.88rem; color: #713f12; background: #fffbeb; border-radius: var(--radius-sm); padding: 0.7rem 0.9rem; }
+.tip a, .hint a { color: inherit; font-weight: 600; }
+.do { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.do h3 { font-size: 1rem; margin-bottom: 0.4rem; color: var(--text-primary); }
+.text-section h3 { font-size: 1.05rem; color: var(--text-primary); margin-top: 0.5rem; }
+.help { max-width: 720px; width: 100%; }
+.help .primary-cta-btn { padding: 0 1.25rem; justify-self: start; align-self: flex-start; }
+@media (max-width: 860px) { .tool { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .do { grid-template-columns: 1fr; } .big { font-size: 2.75rem; } .jump a { flex: 1 1 auto; padding: 0 0.75rem; } }
+#kinds { display: grid; grid-template-columns: 1fr 1fr; }
+#kinds .pill-btn { font-size: 0.9rem; }
+#kinds .pill-btn:last-child { grid-column: 1 / -1; }
