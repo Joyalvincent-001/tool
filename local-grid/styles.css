@@ -578,3 +578,5 @@ footer a:hover { text-decoration: underline; }
     height: 360px;
   }
 }
+.faq-grid { margin-top: 20px; }
+.faq-grid a { color: #4ade80; }

@@ -37,3 +37,8 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 .smart { margin: 56px 0 40px; padding-top: 32px; border-top: 1px solid var(--line); }
 .smart .go { margin-top: 18px; }
 @media (max-width: 800px) { .work { grid-template-columns: minmax(0, 1fr); gap: 30px; } .result { position: static; } }
+.guide h2:not(:first-child) { margin-top: 40px; }
+.guide h3 { margin: 22px 0 0; font-size: 1.05rem; }
+.guide ol, .guide ul { color: var(--muted); margin: 12px 0 0; padding-left: 22px; max-width: 60ch; }
+.guide li { margin: 6px 0; }
+.guide a { color: var(--accent); }

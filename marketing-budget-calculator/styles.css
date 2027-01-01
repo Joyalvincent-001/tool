@@ -335,3 +335,10 @@ td { font-weight: 600; white-space: nowrap; }
     .result { gap: 0.7rem; }
     .verdict { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+.text-section h3 { font-size: 1.05rem; color: var(--text-primary); margin-top: 0.5rem; }
+.scroll-table { overflow-x: auto; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: #fff; }
+.scroll-table table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 0.9rem; }
+.scroll-table th, .scroll-table td { text-align: left; padding: 0.65rem 0.8rem; border-bottom: 1px solid var(--border-color); color: var(--text-primary); vertical-align: top; }
+.scroll-table tr:last-child > * { border-bottom: 0; }
+.scroll-table thead th { font-size: 0.8rem; color: var(--text-secondary); }
+@media print { .scroll-table { overflow: visible; } }
