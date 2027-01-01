@@ -42,3 +42,10 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 .guide ol, .guide ul { color: var(--muted); margin: 12px 0 0; padding-left: 22px; max-width: 60ch; }
 .guide li { margin: 6px 0; }
 .guide a { color: var(--accent); }
+/* Next step after a download */
+.next { margin-top: 20px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.next h2 { font-size: 1.2rem; }
+.next p { color: var(--muted); margin: 8px 0 14px; font-size: .94rem; }
+.next #nextDone { color: var(--accent); font-weight: 700; margin: 0 0 8px; }
+.next .go { display: grid; place-items: center; text-align: center; }
+.next .ask { display: grid; place-items: center; min-height: 44px; margin-top: 6px; font-weight: 600; font-size: .94rem; }

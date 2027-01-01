@@ -93,6 +93,7 @@
         const a = document.createElement('a'), name = (smart ? `${smart.key}-${$('place').value}` : $('shop').value || kind).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'qr';
         a.href = URL.createObjectURL(blob); a.download = `${name}-${ext}`; a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        $('next').hidden = !!smart;      // after the download, show what to do next
     }
     $('dlStand').onclick = () => canvas.toBlob(b => save(b, 'stand.png'));
     $('dlPng').onclick = () => { const c = document.createElement('canvas'); c.width = c.height = 1200; drawQr(c.getContext('2d'), code, 0, 0, 1200); c.toBlob(b => save(b, 'qr.png')); };

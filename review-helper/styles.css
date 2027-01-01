@@ -30,3 +30,7 @@
 #kinds { display: grid; grid-template-columns: 1fr 1fr; }
 #kinds .pill-btn { font-size: 0.9rem; }
 #kinds .pill-btn:last-child { grid-column: 1 / -1; }
+.next { display: flex; flex-direction: column; gap: 0.6rem; padding: 1.1rem; border: 1px solid var(--border-hover); border-radius: var(--radius-sm); background: #fff; }
+.next h3 { font-size: 1.1rem; color: var(--text-primary); }
+.next p { font-size: 0.95rem; color: var(--text-secondary); }
+.next a { text-decoration: none; text-align: center; }

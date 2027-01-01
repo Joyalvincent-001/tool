@@ -53,7 +53,17 @@
         if (five) row('One new 1-star review', 'would add about 79 more to this number. Good service and honest reviews matter more than a perfect 5.0.');
         else if (drop === real.toFixed(2)) row('One new 1-star review', 'hardly changes your rating now, because you already have many reviews.');
         else row('One new 1-star review', `would move you from ${real.toFixed(2)} to ${drop}.`);
-        rOut.append(box, list);
+        rOut.append(box, list, nextStep(now, count, goal));
+    }
+    // What to do with the number. The rating goes into WhatsApp only when the button is tapped, never into a page link.
+    function nextStep(now, count, goal) {
+        const d = el('div', 'next'), a = el('a', 'primary-cta-btn', 'See how they did it'), b = el('button', 'plain-btn', 'Ask Joyal about my rating');
+        a.href = 'https://www.joyalvincent.com/case-study-varnika-silks';
+        a.addEventListener('click', () => track('tool_to_website'));
+        b.type = 'button';
+        b.addEventListener('click', () => { track('whatsapp_click'); window.open('https://wa.me/918921537818?text=' + encodeURIComponent(`Hi Joyal, my Google rating is ${now.toFixed(1)} with ${count} reviews. I want ${goal.toFixed(1)}. Can you look at my profile?`), '_blank', 'noopener'); });
+        d.append(el('h3', '', 'A real shop raised its rating'), el('p', '', 'Varnika Silks in Ettumanoor went from 3.7 to 4.2 stars. They replied to customers and asked for honest reviews.'), a, b);
+        return d;
     }
     $('ratingForm').addEventListener('input', () => { rating(); trackOnce('review_rating_used'); });
 

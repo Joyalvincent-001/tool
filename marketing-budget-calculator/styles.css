@@ -342,3 +342,5 @@ td { font-weight: 600; white-space: nowrap; }
 .scroll-table tr:last-child > * { border-bottom: 0; }
 .scroll-table thead th { font-size: 0.8rem; color: var(--text-secondary); }
 @media print { .scroll-table { overflow: visible; } }
+
+.cta-box .proof a { color: #fff; font-weight: 600; text-decoration: underline; }
