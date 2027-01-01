@@ -15,26 +15,33 @@
         const bad = { rNow: !(now >= 1 && now <= 5), rCount: !(Number.isInteger(count) && count >= 1), rGoal: !(goal >= 1 && goal <= 5), rMonth: $('rMonth').value.trim() !== '' && !(month >= 0) };
         for (const id in bad) $(id).setAttribute('aria-invalid', bad[id]);
         $('rError').textContent = bad.rNow ? 'Type your rating as a number from 1 to 5, like 3.9.' : bad.rCount ? 'Type how many reviews you have, like 50.' : bad.rGoal ? 'Type the rating you want, from 1 to 5.' : bad.rMonth ? 'Type how many new reviews you get in a month, or leave it empty.' : '';
+        // Optional star counts give the exact average
+        const low = ['s4', 's3', 's2', 's1'].map(id => $(id).value.trim() === '' ? 0 : number(id));
+        const exact = ['s4', 's3', 's2', 's1'].some(id => $(id).value.trim() !== '');
+        if (!$('rError').textContent && exact) {
+            if (low.some(x => !Number.isInteger(x))) $('rError').textContent = 'Type full numbers in the star boxes, like 3.';
+            else if (low.reduce((a, b) => a + b, 0) > count) $('rError').textContent = 'The lower reviews add up to more than your number of reviews.';
+        }
         rOut.replaceChildren();
         if ($('rError').textContent) return;
+        const real = exact ? H.exactRating(count, low) : now, five = goal === 5;
         const box = el('div', 'verdict');
-        if (goal <= now) {
+        const n = exact ? H.neededExact(count, low, goal) : five ? H.neededForFive(now, count).about : H.needed(now, count, goal);
+        if (n === 0) {
             box.classList.add('good');
-            box.append(el('h3', '', `You are already at ${now.toFixed(1)}.`), el('p', '', 'Type a higher rating to see how many reviews it takes.'));
+            box.append(el('h3', '', `You are already at ${five ? '5.0' : real.toFixed(exact ? 2 : 1)}.`), el('p', '', 'Type a higher rating to see how many reviews it takes.'));
             rOut.append(box);
             return;
         }
-        const n = H.needed(now, count, goal);
-        if (n === null) {
-            box.classList.add('warn');
-            box.append(el('h3', '', 'A true 5.0 is not possible now'), el('p', '', 'You would need every review to be 5 stars, and you already have some lower ones. Try 4.8 or 4.9.'));
-            rOut.append(box);
-            return;
-        }
-        box.append(el('p', '', 'You need'), el('p', 'big', n.toLocaleString('en-IN')), el('p', '', `new 5-star review${n === 1 ? '' : 's'} to go from ${now.toFixed(1)} to ${goal.toFixed(1)}.`));
+        box.append(el('p', '', exact ? 'You need' : five ? 'You need about' : 'You need'), el('p', 'big', n.toLocaleString('en-IN')), el('p', '', `new 5-star review${n === 1 ? '' : 's'} ${five ? 'to show 5.0 on Google' : `to go from ${exact ? real.toFixed(2) : now.toFixed(1)} to ${goal.toFixed(1)}`}.`));
         const list = el('ul', 'facts');
         const row = (bold, rest) => { const li = el('li'); li.append(el('b', '', bold), ' ' + rest); list.append(li); };
-        const mixed = H.needed(now, count, goal, 4.6);
+        if (exact && Math.abs(real - now) > 0.051) row('Please check the numbers.', `These star counts give ${real.toFixed(2)}, but you typed ${now.toFixed(1)}.`);
+        if (five) {
+            if (!exact) { const r5 = H.neededForFive(now, count); row(`It can be from ${r5.least.toLocaleString('en-IN')} to ${r5.most.toLocaleString('en-IN')}.`, `Google shows ${now.toFixed(1)} for a range of averages. Add your star counts for the exact number.`); }
+            row('Why 5.0 is possible on screen.', 'Google shows one decimal, so an average of 4.95 should show as 5.0. Google does not publish this rule.');
+        }
+        const mixed = H.needed(exact ? Math.floor(real * 10) / 10 : now, count, goal, 4.6);
         if (n >= 10) row('Not every review will be 5 stars.', mixed === null ? `If 1 in 10 new reviews is a 1-star, you will not reach ${goal.toFixed(1)}. Fix the common complaint first.` : `If 1 in 10 new reviews is a 1-star, you need about ${mixed.toLocaleString('en-IN')}.`);
         if (month > 0) {
             const months = Math.ceil(n / month);
@@ -42,9 +49,10 @@
         }
         const step = Math.round(now * 10 + 1) / 10;
         if (month > 0 && n / month > 24 && step < goal) row(`Aim for ${step.toFixed(1)} first.`, `That takes ${plural(H.needed(now, count, step), 'new 5-star review')}.`);
-        const drop = H.show(H.after(now, count, [1]));
-        if (drop === now.toFixed(2)) row('One new 1-star review', 'hardly changes your rating now, because you already have many reviews.');
-        else row('One new 1-star review', `would move you from ${now.toFixed(2)} to ${drop}.`);
+        const drop = H.show(H.after(real, count, [1]));
+        if (five) row('One new 1-star review', 'would add about 79 more to this number. Good service and honest reviews matter more than a perfect 5.0.');
+        else if (drop === real.toFixed(2)) row('One new 1-star review', 'hardly changes your rating now, because you already have many reviews.');
+        else row('One new 1-star review', `would move you from ${real.toFixed(2)} to ${drop}.`);
         rOut.append(box, list);
     }
     $('ratingForm').addEventListener('input', () => { rating(); trackOnce('review_rating_used'); });

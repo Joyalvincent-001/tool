@@ -38,3 +38,15 @@ test('only Google links are accepted', () => {
     for (const ok of ['', 'https://g.page/r/CabcD/review', 'g.page/r/x/review', 'https://search.google.com/local/writereview?placeid=ChIJ', 'https://maps.app.goo.gl/abc', 'https://www.google.co.in/maps/x']) assert.equal(H.linkProblem(ok), '', ok);
     for (const bad of ['https://google.com.evil.com/x', 'https://bit.ly/x', 'hello there', 'https://notgoogle.com']) assert.notEqual(H.linkProblem(bad), '', bad);
 });
+test('5.0 on screen: 136 reviews at 4.9 need about 136, between 1 and 272', () => {
+    assert.deepEqual(H.neededForFive(4.9, 136), { about: 136, least: 1, most: 272 });
+    assert.equal(H.neededForFive(5, 10).about, 0);
+    for (let r = 10; r < 50; r++) for (const n of [1, 9, 136]) { const k = H.neededForFive(r / 10, n).about; assert.ok((r * 10 * n + 500 * k) >= 495 * (n + k)); assert.ok(k === 0 || (r * 10 * n + 500 * (k - 1)) < 495 * (n + k - 1)); }
+});
+test('exact answer from star counts', () => {
+    assert.equal(H.neededExact(136, [4, 1, 2, 0], 5), 104);          // lost 12 stars: 12 x 20 - 136
+    assert.equal(H.neededExact(136, [0, 0, 0, 0], 5), 0);
+    assert.equal(H.exactRating(50, [0, 0, 0, 10]).toFixed(2), '4.20');
+    for (const low of [[3, 0, 1, 2], [0, 5, 0, 9], [1, 1, 1, 1]]) for (let t = 41; t <= 49; t++) { const N = 60, lost = low[0] + 2 * low[1] + 3 * low[2] + 4 * low[3], k = H.neededExact(N, low, t / 10), ok = m => 10 * (5 * (N + m) - lost) >= t * (N + m); assert.ok(ok(k)); assert.ok(k === 0 || !ok(k - 1)); }
+});
+test('a 1-star review adds 79 to the 5.0 number', () => assert.equal(H.neededExact(137, [4, 1, 2, 1], 5) - H.neededExact(136, [4, 1, 2, 0], 5), 79));

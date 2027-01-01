@@ -11,6 +11,21 @@
         if (e <= t) return null;
         return Math.ceil(count * (t - r) / (e - t));
     }
+    // A profile with any lower review never reaches a true 5.0, but Google shows one decimal, so 4.95 should show as 5.0.
+    // Google shows 4.9 for anything from 4.85 up to 4.95, so the answer is a range around `about`.
+    function neededForFive(rating, count) {
+        const r = tenths(rating);
+        if (r >= 50) return { about: 0, least: 0, most: 0 };
+        return { about: count * (99 - 2 * r), least: Math.max(1, count * (98 - 2 * r)), most: count * (100 - 2 * r) };
+    }
+    // Exact answer from the number of 4, 3, 2 and 1 star reviews. Goal 5 means "shows as 5.0".
+    const lostStars = low => low[0] + 2 * low[1] + 3 * low[2] + 4 * low[3];
+    function neededExact(count, low, goal) {
+        const t = tenths(goal), lost = lostStars(low);
+        const total = t === 50 ? lost * 20 : Math.ceil(lost * 10 / (50 - t));
+        return Math.max(0, total - count);
+    }
+    const exactRating = (count, low) => 5 - lostStars(low) / count;
     // Average after adding reviews
     const after = (rating, count, stars) => (rating * count + stars.reduce((a, b) => a + b, 0)) / (count + stars.length);
     const show = n => (Math.round(n * 100) / 100).toFixed(2);
@@ -87,6 +102,6 @@
         return google ? '' : 'This is not a Google link. Copy the review link from your Google profile.';
     }
 
-    const api = { needed, after, show, REPLIES, reply, ASKS, ask, linkProblem };
+    const api = { needed, neededForFive, neededExact, exactRating, after, show, REPLIES, reply, ASKS, ask, linkProblem };
     if (typeof module !== 'undefined') module.exports = api; else root.ReviewHelper = api;
 })(this);

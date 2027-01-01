@@ -47,6 +47,15 @@
                         <div class="field"><label for="rMonth">New reviews a month</label><div class="input-wrapper"><input id="rMonth" inputmode="numeric" value="5" maxlength="5" autocomplete="off"></div></div>
                     </div>
                     <p class="error" id="rError" role="alert"></p>
+                    <details class="more" id="exact"><summary>Get the exact number (optional)</summary><div class="more-body">
+                        <p class="hint">Count your lower reviews on Google. Leave a box empty if there are none.</p>
+                        <div class="pair">
+                            <div class="field"><label for="s4">4-star reviews</label><div class="input-wrapper"><input id="s4" data-low inputmode="numeric" maxlength="6" autocomplete="off" placeholder="0"></div></div>
+                            <div class="field"><label for="s3">3-star reviews</label><div class="input-wrapper"><input id="s3" data-low inputmode="numeric" maxlength="6" autocomplete="off" placeholder="0"></div></div>
+                            <div class="field"><label for="s2">2-star reviews</label><div class="input-wrapper"><input id="s2" data-low inputmode="numeric" maxlength="6" autocomplete="off" placeholder="0"></div></div>
+                            <div class="field"><label for="s1">1-star reviews</label><div class="input-wrapper"><input id="s1" data-low inputmode="numeric" maxlength="6" autocomplete="off" placeholder="0"></div></div>
+                        </div>
+                    </div></details>
                     <p class="hint">Google's rating is the average of all your ratings. A new review can take up to 2 weeks to change it.</p>
                 </form>
                 <div class="out" aria-live="polite" id="rOut"></div>
@@ -109,6 +118,8 @@
             <h2>Common questions</h2>
             <h3>How does Google work out my star rating?</h3>
             <p>It is the average of all the ratings on your profile. With 50 reviews at 3.9, you need 19 new 5-star reviews to reach 4.2.</p>
+            <h3>Can I get a 5.0 rating on Google?</h3>
+            <p>A perfect average is not possible once you have a lower review. But Google shows one decimal, so 4.95 or more should show as 5.0. With 136 reviews at 4.9, that takes about 136 new 5-star reviews.</p>
             <h3>How do I remove a bad Google review?</h3>
             <p>You can't delete it yourself. You can report it, and Google removes it only if it breaks their rules. See <a href="https://www.joyalvincent.com/blog/handle-negative-reviews-google-my-business">how to handle negative reviews</a>.</p>
             <h3>Can I give a discount for a Google review?</h3>
