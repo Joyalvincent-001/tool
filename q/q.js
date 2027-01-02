@@ -7,6 +7,7 @@
  * Only what they choose to send is saved, in the Customers tab of the same sheet.
  * A button of type "offers" is locked until the customer fills in that form. It lists "offers" from the client file
  * ({"text", "detail", "until"}) and stays hidden when no offer is running.
+ * A link button with "locked": true needs the same form first. One form opens everything on that phone.
  */
 (function (root) {
     // Google Apps Script web app link for the "QR scans" sheet (see qr-scans/SETUP.md). Empty = no counting.
@@ -138,7 +139,7 @@
         return top;
     }
 
-    function askContact(c, next, forOffers) {
+    function askContact(c, next, lock) {   // lock: {title, go, wait} when the form opens a locked button
         const form = el('form', 'ask'), error = el('p', 'error');
         form.noValidate = true; error.setAttribute('role', 'alert');
         const field = (label, attrs) => { const l = el('label', '', label), i = el('input'); Object.assign(i, attrs); l.append(i); form.append(l); return i; };
@@ -146,7 +147,7 @@
         const phone = field('Mobile number', { name: 'tel', type: 'tel', inputMode: 'tel', autocomplete: 'tel', maxLength: 20 });
         const tick = el('label', 'tick'), offers = el('input'); offers.type = 'checkbox';
         tick.append(offers, el('span', '', 'Send me salon offers on WhatsApp'));
-        const go = el('button', 'btn main', forOffers ? 'Unlock offers' : 'Continue'), skip = el('button', 'skip', forOffers ? 'Back' : 'Continue without sharing');
+        const go = el('button', 'btn main', lock ? lock.go : 'Continue'), skip = el('button', 'skip', lock ? 'Back' : 'Continue without sharing');
         go.type = 'submit'; skip.type = 'button';
         form.append(tick, error, go, skip, el('p', 'why', `${c.name} saves your name and number to contact you about your visit. Joyal Vincent runs this page for the salon and can see them. To have them deleted, message the salon on WhatsApp.`));
         const fail = (input, text) => { error.textContent = text; input.setAttribute('aria-invalid', 'true'); input.focus(); };
@@ -157,12 +158,14 @@
             if (!n) return fail(name, 'Please type your name, using letters only.');
             if (!p) return fail(phone, 'Please check the number. It should have 10 digits.');
             unlocked = true;
-            saveContact(c, n, p, offers.checked);
-            next();
+            const saving = saveContact(c, n, p, offers.checked);
+            if (!lock || !lock.wait) return next();
+            go.disabled = true; go.textContent = 'Opening...';   // leaving the page: give the sheet a moment, never more than 4 seconds
+            Promise.race([saving, new Promise(r => setTimeout(r, 4000))]).then(next);
         });
-        skip.addEventListener('click', () => { count(c, 'Skipped form'); if (forOffers) history.back(); else next(); });
+        skip.addEventListener('click', () => { count(c, 'Skipped form'); if (lock) history.back(); else next(); });
         const foot = el('footer'); foot.append(el('p', '', 'We also count scans and taps.'));
-        page.replaceChildren(dress(c), el('p', 'welcome', forOffers ? 'Unlock our offers' : 'Welcome'), form, foot);
+        page.replaceChildren(dress(c), el('p', 'welcome', lock ? lock.title : 'Welcome'), form, foot);
         scrollTo(0, 0);
     }
 
@@ -170,7 +173,13 @@
     function openOffers(c) {
         count(c, 'Offers');
         history.pushState({ offers: true }, '');
-        if (alreadySaved()) showOffers(c); else askContact(c, () => { count(c, 'Unlocked offers'); showOffers(c); }, true);
+        if (alreadySaved()) showOffers(c); else askContact(c, () => { count(c, 'Unlocked offers'); showOffers(c); }, { title: 'Unlock our offers', go: 'Unlock offers' });
+    }
+    function openLocked(c, b, href) {
+        count(c, b.label);
+        history.pushState({ locked: true }, '');
+        // The salon page is drawn first, so Back from the PDF shows it unlocked
+        askContact(c, () => { count(c, 'Unlocked prices'); draw(c); location.replace(href); }, { title: b.label, go: 'Open', wait: true });
     }
     function showOffers(c) {
         const list = el('div', 'list'), wa = c.buttons.find(b => b.type === 'whatsapp');
@@ -209,13 +218,14 @@
             }
             const href = target(b, c, code.place);
             if (!href) continue;
+            const locked = b.locked && !alreadySaved();
             const a = el('a', b.main ? 'btn main' : 'btn');
             a.href = href;
-            a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[dora && b.type === 'link' ? 'menu' : b.type]}</svg>`;
+            a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[locked ? 'lock' : dora && b.type === 'link' ? 'menu' : b.type]}</svg>`;
             const t = el('span', '', b.label);
-            if (b.note) t.append(el('small', '', b.note));
+            if (locked) t.append(el('small', '', 'Tap to unlock')); else if (b.note) t.append(el('small', '', b.note));
             a.append(t);
-            a.addEventListener('click', () => count(c, b.label));
+            a.addEventListener('click', e => { if (b.locked && !alreadySaved()) { e.preventDefault(); openLocked(c, b, href); } else count(c, b.label); });
             list.append(a);
         }
         page.replaceChildren(top, el('p', 'welcome', visit === 'again' && !c.maker && !dora ? 'Welcome back. ' + c.welcome : c.welcome));
@@ -226,7 +236,7 @@
         }
         page.append(list);
         const foot = el('footer');
-        foot.append(el('p', '', c.askContact || liveOffers(c, new Date()).length ? 'We count scans and taps. Your name and number are saved only if you sent them.' : 'We count scans and taps. Your name and number are not collected.'));
+        foot.append(el('p', '', c.askContact || c.buttons.some(b => b.locked) || liveOffers(c, new Date()).length ? 'We count scans and taps. Your name and number are saved only if you sent them.' : 'We count scans and taps. Your name and number are not collected.'));
         if (!c.maker) {
             const p = el('p', '', 'Smart QR by '), a = el('a', '', 'Joyal Vincent');
             a.href = '?h4t8.from-' + c.key;
