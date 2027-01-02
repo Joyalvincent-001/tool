@@ -32,7 +32,7 @@
         const digits = String(b.number || '').replace(/\D/g, '');
         const spot = c.places && c.places[place];
         switch (b.type) {
-            case 'whatsapp': return `https://wa.me/${digits}?text=${encodeURIComponent(`Hi ${c.name}, ${spot ? `I scanned the QR from ${spot.label}. ` : ''}${b.message || ''}`.trim())}`;
+            case 'whatsapp': return `https://wa.me/${digits}?text=${encodeURIComponent(`Hi ${c.name}, ${spot && spot.message ? spot.message : `${spot ? `I scanned the QR from ${spot.label}. ` : ''}${b.message || ''}`}`.trim())}`;   // a place can have its own message, e.g. the offers QR
             case 'call': return 'tel:+' + digits;
             case 'review': return 'https://search.google.com/local/writereview?placeid=' + encodeURIComponent(c.placeId);
             case 'map': return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name)}&query_place_id=${encodeURIComponent(c.placeId)}`;

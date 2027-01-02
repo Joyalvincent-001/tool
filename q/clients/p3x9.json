@@ -40,6 +40,11 @@
     }
   ],
   "places": {
+    "offers": {
+      "label": "the offers sign",
+      "open": "whatsapp",
+      "message": "I scanned the offers QR. Please send me your offers on WhatsApp."
+    },
     "card": {
       "label": "the visiting card"
     },

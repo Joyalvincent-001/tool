@@ -70,7 +70,7 @@
     }
     function setWords() {
         let set = smart ? ['Scan here', 'Book, ask a question or review us'] : KINDS[kind].slice(3, 5);
-        if (smart) { const p = smart.places[$('place').value]; if (p.open === 'review') set = KINDS.review.slice(3, 5); else if (smart.maker) set = ['Scan here', 'Free tools and help for your business']; }
+        if (smart) { const p = smart.places[$('place').value]; if (p.open === 'review') set = KINDS.review.slice(3, 5); else if (p.open === 'whatsapp') set = ['Scan for our offers', 'Opens WhatsApp. Just tap Send.']; else if (smart.maker) set = ['Scan here', 'Free tools and help for your business']; }
         if (!touched.has('head')) $('head').value = set[0];
         if (!touched.has('sub')) $('sub').value = set[1];
     }
@@ -120,7 +120,7 @@
             if (!r.ok) throw 0;
             smart = { ...(await r.json()), id };
         } catch { $('note').textContent = 'No client page found for "' + id + '".'; return; }
-        for (const [key, p] of Object.entries(smart.places)) $('place').add(new Option(p.label.replace(/^(the|a|your) /, '').replace(/^./, c => c.toUpperCase()) + (p.open ? ' (straight to Google review)' : ''), key));
+        for (const [key, p] of Object.entries(smart.places)) $('place').add(new Option(p.label.replace(/^(the|a|your) /, '').replace(/^./, c => c.toUpperCase()) + (p.open === 'review' ? ' (straight to Google review)' : p.open === 'whatsapp' ? ' (straight to WhatsApp)' : ''), key));
         $('kinds').hidden = $('offer').hidden = true;
         $('shop').value = smart.name; $('color').value = smart.color;
         document.querySelector('h1').textContent = 'Print your QR stand';

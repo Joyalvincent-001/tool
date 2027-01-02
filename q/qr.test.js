@@ -69,3 +69,11 @@ test('name and number form', () => {
     assert.equal(cleanPhone('+971 50 123 4567'), '971501234567');
     for (const p of ['', '12345', '1234567890', '+91 12345 67890', 'abc', '98765432101']) assert.equal(cleanPhone(p), '', p);
 });
+test('offers QR opens WhatsApp with its own message', () => {
+    const c = JSON.parse(fs.readFileSync(path.join(__dirname, 'clients/p3x9.json'))), b = c.buttons.find(x => x.type === c.places.offers.open);
+    const text = place => new URL(target(b, c, place)).searchParams.get('text');
+    assert.ok(target(b, c, 'offers').startsWith('https://wa.me/919544948894?'));
+    assert.equal(text('offers'), "Hi Manju's Dora Unisex Salon, I scanned the offers QR. Please send me your offers on WhatsApp.");
+    assert.equal(text('card'), "Hi Manju's Dora Unisex Salon, I scanned the QR from the visiting card. I would like to book an appointment.");
+    assert.equal(text('direct'), "Hi Manju's Dora Unisex Salon, I would like to book an appointment.");
+});
