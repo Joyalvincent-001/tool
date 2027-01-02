@@ -3,6 +3,8 @@
  * The code has no shop name in it. Everything else lives in clients/<code>.json, so it can change after printing.
  * The sheet gets the readable "key" from that file, e.g. glammore.
  * Scans are counted without names, phone numbers, location or cookies.
+ * A client file with "askContact": true first shows a name and number form. Customers can skip it.
+ * Only what they choose to send is saved, in the Customers tab of the same sheet.
  */
 (function (root) {
     // Google Apps Script web app link for the "QR scans" sheet (see qr-scans/SETUP.md). Empty = no counting.
@@ -63,7 +65,17 @@
         return list;
     }
 
-    if (typeof module !== 'undefined') { module.exports = { parse, target, offerLive, openNow, arrange }; return; }
+    // Same rules as the sheet script: a name starts with a letter in any language
+    function cleanName(s) { const n = String(s || '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim(); return /^\p{L}[\p{L}\p{M}\u200c\u200d .'-]{1,49}$/u.test(n) ? n : ''; }
+    // Indian mobiles with or without 0 / +91; other countries need the + and country code
+    function cleanPhone(s) {
+        const t = String(s || '').trim(), d = t.replace(/\D/g, '');
+        if (/^\+(?!91)/.test(t.replace(/[\s()-]/g, ''))) return /^[1-9]\d{7,14}$/.test(d) ? d : '';
+        const m = /^(?:0|91|0091)?([6-9]\d{9})$/.exec(d);
+        return m ? '91' + m[1] : '';
+    }
+
+    if (typeof module !== 'undefined') { module.exports = { parse, target, offerLive, openNow, arrange, cleanName, cleanPhone }; return; }
 
     const page = document.getElementById('page'), code = parse(location.search);
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
@@ -74,11 +86,25 @@
         const key = 'jv-qr-' + code.client;
         try { visit = sessionStorage.getItem(key) || (localStorage.getItem(key) ? 'again' : 'first'); sessionStorage.setItem(key, visit); localStorage.setItem(key, '1'); } catch {}
     }
+    const device = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Computer';
+    const counting = () => SCAN_URL && (!/^(localhost|127\.)/.test(location.hostname) || /&test$/.test(location.search));
+    const savedKey = code && 'jv-qr-saved-' + code.client;
+    function alreadySaved() { try { return !!localStorage.getItem(savedKey); } catch { return false; } }
+    // Sends the form in the background. Only a real "ok" from the sheet stops the page asking next time.
+    async function saveContact(c, name, phone, offers) {
+        const row = { kind: 'contact', client: c.key, place: code.place, name, phone, offers, device };
+        log.push(row);
+        if (!counting()) return;
+        try {
+            const r = await fetch(SCAN_URL, { method: 'POST', body: JSON.stringify(row), headers: { 'Content-Type': 'text/plain' }, keepalive: true });
+            if ((await r.text()) === 'ok') localStorage.setItem(savedKey, '1');
+        } catch {}
+    }
     function count(c, action) {
-        const row = { client: c.key, place: code.place, action, visit, device: /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Computer' };
+        const row = { client: c.key, place: code.place, action, visit, device };
         log.push(row);
         // On your own computer nothing is counted, unless the address ends with &test
-        if (!SCAN_URL || (/^(localhost|127\.)/.test(location.hostname) && !/&test$/.test(location.search))) return;
+        if (!counting()) return;
         try { navigator.sendBeacon(SCAN_URL, new Blob([JSON.stringify(row)], { type: 'text/plain' })); } catch {}   // counting must never block the customer
     }
 
@@ -91,7 +117,7 @@
         page.replaceChildren(box);
     }
 
-    function draw(c) {
+    function dress(c) {   // title, colours and the top of the page
         document.title = c.name;
         document.documentElement.style.setProperty('--brand', /^#[0-9a-f]{6}$/i.test(c.color) ? c.color : '#333333');
         const dora = c.theme === 'dora';
@@ -102,6 +128,37 @@
         const top = el('header', 'top');
         if (c.logo) { const i = el('img', c.logoOnWhite ? 'on-white' : ''); i.src = 'logos/' + c.logo; i.alt = ''; top.append(i); }
         top.append(el('h1', '', c.name), el('p', 'town', c.town));
+        return top;
+    }
+
+    function askContact(c, next) {
+        const form = el('form', 'ask'), error = el('p', 'error');
+        form.noValidate = true; error.setAttribute('role', 'alert');
+        const field = (label, attrs) => { const l = el('label', '', label), i = el('input'); Object.assign(i, attrs); l.append(i); form.append(l); return i; };
+        const name = field('Your name', { name: 'name', autocomplete: 'name', maxLength: 50 });
+        const phone = field('Mobile number', { name: 'tel', type: 'tel', inputMode: 'tel', autocomplete: 'tel', maxLength: 20 });
+        const tick = el('label', 'tick'), offers = el('input'); offers.type = 'checkbox';
+        tick.append(offers, el('span', '', 'Send me salon offers on WhatsApp'));
+        const go = el('button', 'btn main', 'Continue'), skip = el('button', 'skip', 'Continue without sharing');
+        go.type = 'submit'; skip.type = 'button';
+        form.append(tick, error, go, skip, el('p', 'why', `${c.name} saves your name and number to contact you about your visit. Joyal Vincent runs this page for the salon and can see them. To have them deleted, message the salon on WhatsApp.`));
+        const fail = (input, text) => { error.textContent = text; input.setAttribute('aria-invalid', 'true'); input.focus(); };
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            name.removeAttribute('aria-invalid'); phone.removeAttribute('aria-invalid');
+            const n = cleanName(name.value), p = cleanPhone(phone.value);
+            if (!n) return fail(name, 'Please type your name, using letters only.');
+            if (!p) return fail(phone, 'Please check the number. It should have 10 digits.');
+            saveContact(c, n, p, offers.checked);
+            next();
+        });
+        skip.addEventListener('click', () => { count(c, 'Skipped form'); next(); });
+        const foot = el('footer'); foot.append(el('p', '', 'We also count scans and taps.'));
+        page.replaceChildren(dress(c), el('p', 'welcome', 'Welcome'), form, foot);
+    }
+
+    function draw(c) {
+        const top = dress(c), dora = c.theme === 'dora';
         const list = el('div', 'list');
         for (const b of arrange(c, code.place, visit, new Date())) {
             if (b.type === 'heading') { list.append(el('h2', '', b.label)); continue; }
@@ -124,7 +181,7 @@
         }
         page.append(list);
         const foot = el('footer');
-        foot.append(el('p', '', 'We count scans and taps. Your name and number are not collected.'));
+        foot.append(el('p', '', c.askContact ? 'We count scans and taps. Your name and number are saved only if you sent them.' : 'We count scans and taps. Your name and number are not collected.'));
         if (!c.maker) {
             const p = el('p', '', 'Smart QR by '), a = el('a', '', 'Joyal Vincent');
             a.href = '?h4t8.from-' + c.key;
@@ -147,8 +204,8 @@
         count(c, 'Scan');
         // Some places skip the page, e.g. a QR on the bill goes straight to the review box
         const open = c.places[code.place] && c.places[code.place].open, b = open && c.buttons.find(x => x.type === open);
-        if (b) return location.replace(target(b, c, code.place));
-        draw(c);
+        const next = () => { if (b) location.replace(target(b, c, code.place)); else { draw(c); scrollTo(0, 0); } };
+        if (c.askContact && !alreadySaved()) askContact(c, next); else next();
     }
     start();
 })(this);

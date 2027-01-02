@@ -64,3 +64,21 @@ footer a { color: var(--ink); font-weight: 600; }
 @media(min-width:540px) {
   .dora main { margin:32px auto; min-height:0; border-radius:16px; overflow:hidden; }
 }
+
+/* Name and number form (clients with askContact) */
+.ask { padding: 14px 24px 8px; display: grid; gap: 14px; }
+.ask label { display: grid; gap: 6px; font-weight: 600; font-size: .95rem; }
+.ask input:not([type=checkbox]) { width: 100%; min-height: 50px; padding: 10px 14px; font: inherit; font-size: 1rem; font-weight: 400; color: #1d1c1a; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.ask input:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.ask input[aria-invalid] { border: 2px solid #c0392b; }
+.ask .tick { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; }
+.ask .tick input { width: 22px; height: 22px; flex: none; accent-color: var(--brand); }
+.ask .error { margin: 0; font-weight: 600; color: #b3261e; }
+.ask .error:empty { display: none; }
+.ask .btn { width: 100%; justify-content: center; font: inherit; font-weight: 600; cursor: pointer; }
+.ask .skip { min-height: 44px; font: inherit; color: var(--ink); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ask .why { margin: 0; color: var(--muted); font-size: .84rem; }
+.dora .ask { padding: 0 7%; }
+.dora .ask .btn::after { content: none; }
+.dora .ask .error { color: #ffd9cf; }
+.dora .ask input:focus-visible, .dora .ask .skip:focus-visible { outline-color: var(--gold); }

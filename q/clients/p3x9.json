@@ -6,6 +6,7 @@
   "theme": "dora",
   "logo": "dora-signature.png",
   "welcome": "Appointments & services",
+  "askContact": true,
   "buttons": [
     {
       "type": "whatsapp",
@@ -40,6 +41,9 @@
     }
   ],
   "places": {
+    "card": {
+      "label": "the visiting card"
+    },
     "counter": {
       "label": "the counter",
       "again": "review"
