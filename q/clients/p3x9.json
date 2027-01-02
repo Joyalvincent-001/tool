@@ -6,7 +6,6 @@
   "theme": "dora",
   "logo": "dora-signature.png",
   "welcome": "Appointments & services",
-  "askContact": true,
   "buttons": [
     {
       "type": "whatsapp",
