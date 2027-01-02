@@ -14,6 +14,12 @@
       "main": true
     },
     {
+      "type": "link",
+      "label": "View services & prices",
+      "note": "Salon menu · PDF",
+      "url": "https://tools.joyalvincent.com/q/menus/manjus-dora.pdf"
+    },
+    {
       "type": "review",
       "label": "Review us on Google"
     },
