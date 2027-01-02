@@ -15,6 +15,10 @@
       "main": true
     },
     {
+      "type": "offers",
+      "label": "Special offers"
+    },
+    {
       "type": "link",
       "label": "View services & prices",
       "note": "PDF",
@@ -39,6 +43,7 @@
       "user": "manjus_dora"
     }
   ],
+  "offers": [],
   "places": {
     "offers": {
       "label": "the offers sign",

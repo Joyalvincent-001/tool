@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
-const { parse, target, offerLive, openNow, arrange, cleanName, cleanPhone } = require('./q.js'), { build, phone } = require('../smart-qr/content.js');
+const { parse, target, offerLive, liveOffers, openNow, arrange, cleanName, cleanPhone } = require('./q.js'), { build, phone } = require('../smart-qr/content.js');
 test('reads the code even when an app adds text', () => {
     assert.deepEqual(parse('?k7m2.counter'), { client: 'k7m2', place: 'counter' });
     assert.deepEqual(parse('?K7M2.Counter=&fbclid=x'), { client: 'k7m2', place: 'counter' });
@@ -20,11 +20,12 @@ test('every client file works', () => {
         assert.match(f, /^[a-z]\d[a-z]\d\.json$/); assert.match(c.key, /^[a-z0-9-]{2,30}$/); assert.ok(!f.includes(c.key));
         assert.match(c.placeId, /^ChIJ[\w-]{23}$/, f); assert.match(c.color, /^#[0-9a-f]{6}$/);
         if (c.logo) assert.ok(fs.existsSync(path.join(__dirname, 'logos', c.logo)), f);
-        for (const b of c.buttons) if (b.type !== 'heading') {
+        for (const b of c.buttons) if (!['heading', 'offers'].includes(b.type)) {
             assert.ok(target(b, c, 'counter'), f + b.label);
             if (b.number) assert.match(b.number.replace('+', ''), /^91[6-9]\d{9}$/);
             if (b.url && b.url.startsWith('/')) assert.ok(fs.existsSync(path.join(__dirname, '..', b.url, 'index.html')), b.url);
         }
+        for (const o of c.offers || []) { assert.ok(o.text, f); assert.match(o.until, /^\d{4}-\d\d-\d\d$/, f); }
         for (const [k, p] of Object.entries(c.places)) { assert.ok(parse(`?${f.slice(0, -5)}.${k}`)); for (const x of [p.first, p.again].filter(Boolean)) assert.ok(c.buttons.some(b => b.type === x), k + x); if (p.open) assert.ok(c.buttons.some(b => b.type === p.open)); }
     }
 });
@@ -76,4 +77,9 @@ test('offers QR opens WhatsApp with its own message', () => {
     assert.equal(text('offers'), "Hi Manju's Dora Unisex Salon, I scanned the offers QR. Please send me your offers on WhatsApp.");
     assert.equal(text('card'), "Hi Manju's Dora Unisex Salon, I scanned the QR from the visiting card. I would like to book an appointment.");
     assert.equal(text('direct'), "Hi Manju's Dora Unisex Salon, I would like to book an appointment.");
+});
+test('only running offers show', () => {
+    const c = { offers: [{ text: 'A', until: '2026-12-31' }, { text: 'B', until: '2027-01-31' }, { text: 'no date' }] };
+    assert.deepEqual(liveOffers(c, new Date('2027-01-02T06:00:00Z')).map(o => o.text), ['B']);
+    assert.deepEqual(liveOffers({}, new Date()), []);
 });

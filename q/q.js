@@ -5,6 +5,8 @@
  * Scans are counted without names, phone numbers, location or cookies.
  * A client file with "askContact": true first shows a name and number form. Customers can skip it.
  * Only what they choose to send is saved, in the Customers tab of the same sheet.
+ * A button of type "offers" is locked until the customer fills in that form. It lists "offers" from the client file
+ * ({"text", "detail", "until"}) and stays hidden when no offer is running.
  */
 (function (root) {
     // Google Apps Script web app link for the "QR scans" sheet (see qr-scans/SETUP.md). Empty = no counting.
@@ -17,6 +19,8 @@
         map: '<path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',
         instagram: '<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.700"/><path d="M16.600 7.400h.01"/>',
         menu: '<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>',
+        lock: '<rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3"/>',
+        offers: '<path d="M12.500 3.500H20V11l-9 9-7.500-7.500z"/><path d="M16 8h.01"/>',
         link: '<path d="M7 17L17 7M9 7h8v8"/>'
     };
 
@@ -43,6 +47,8 @@
     }
     // An offer shows until the end of its last day in India
     function offerLive(o, now) { return !!(o && o.text && /^\d{4}-\d\d-\d\d$/.test(o.until || '') && now <= new Date(o.until + 'T23:59:59+05:30')); }
+
+    function liveOffers(c, now) { return (c.offers || []).filter(o => offerLive(o, now)); }
 
     // Open or closed now, in India time. hours: {"open": "10:00", "close": "20:30", "off": [0]}  (0 = Sunday)
     function openNow(h, now) {
@@ -75,7 +81,7 @@
         return m ? '91' + m[1] : '';
     }
 
-    if (typeof module !== 'undefined') { module.exports = { parse, target, offerLive, openNow, arrange, cleanName, cleanPhone }; return; }
+    if (typeof module !== 'undefined') { module.exports = { parse, target, offerLive, liveOffers, openNow, arrange, cleanName, cleanPhone }; return; }
 
     const page = document.getElementById('page'), code = parse(location.search);
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
@@ -89,7 +95,8 @@
     const device = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Computer';
     const counting = () => SCAN_URL && (!/^(localhost|127\.)/.test(location.hostname) || /&test$/.test(location.search));
     const savedKey = code && 'jv-qr-saved-' + code.client;
-    function alreadySaved() { try { return !!localStorage.getItem(savedKey); } catch { return false; } }
+    let unlocked = false;   // opens for this visit even if saving fails
+    function alreadySaved() { if (unlocked) return true; try { return !!localStorage.getItem(savedKey); } catch { return false; } }
     // Sends the form in the background. Only a real "ok" from the sheet stops the page asking next time.
     async function saveContact(c, name, phone, offers) {
         const row = { kind: 'contact', client: c.key, place: code.place, name, phone, offers, device };
@@ -131,7 +138,7 @@
         return top;
     }
 
-    function askContact(c, next) {
+    function askContact(c, next, forOffers) {
         const form = el('form', 'ask'), error = el('p', 'error');
         form.noValidate = true; error.setAttribute('role', 'alert');
         const field = (label, attrs) => { const l = el('label', '', label), i = el('input'); Object.assign(i, attrs); l.append(i); form.append(l); return i; };
@@ -139,7 +146,7 @@
         const phone = field('Mobile number', { name: 'tel', type: 'tel', inputMode: 'tel', autocomplete: 'tel', maxLength: 20 });
         const tick = el('label', 'tick'), offers = el('input'); offers.type = 'checkbox';
         tick.append(offers, el('span', '', 'Send me salon offers on WhatsApp'));
-        const go = el('button', 'btn main', 'Continue'), skip = el('button', 'skip', 'Continue without sharing');
+        const go = el('button', 'btn main', forOffers ? 'Unlock offers' : 'Continue'), skip = el('button', 'skip', forOffers ? 'Back' : 'Continue without sharing');
         go.type = 'submit'; skip.type = 'button';
         form.append(tick, error, go, skip, el('p', 'why', `${c.name} saves your name and number to contact you about your visit. Joyal Vincent runs this page for the salon and can see them. To have them deleted, message the salon on WhatsApp.`));
         const fail = (input, text) => { error.textContent = text; input.setAttribute('aria-invalid', 'true'); input.focus(); };
@@ -149,12 +156,41 @@
             const n = cleanName(name.value), p = cleanPhone(phone.value);
             if (!n) return fail(name, 'Please type your name, using letters only.');
             if (!p) return fail(phone, 'Please check the number. It should have 10 digits.');
+            unlocked = true;
             saveContact(c, n, p, offers.checked);
             next();
         });
-        skip.addEventListener('click', () => { count(c, 'Skipped form'); next(); });
+        skip.addEventListener('click', () => { count(c, 'Skipped form'); if (forOffers) history.back(); else next(); });
         const foot = el('footer'); foot.append(el('p', '', 'We also count scans and taps.'));
-        page.replaceChildren(dress(c), el('p', 'welcome', 'Welcome'), form, foot);
+        page.replaceChildren(dress(c), el('p', 'welcome', forOffers ? 'Unlock our offers' : 'Welcome'), form, foot);
+        scrollTo(0, 0);
+    }
+
+    // The offers screen. The phone's own Back button returns to the salon page.
+    function openOffers(c) {
+        count(c, 'Offers');
+        history.pushState({ offers: true }, '');
+        if (alreadySaved()) showOffers(c); else askContact(c, () => { count(c, 'Unlocked offers'); showOffers(c); }, true);
+    }
+    function showOffers(c) {
+        const list = el('div', 'list'), wa = c.buttons.find(b => b.type === 'whatsapp');
+        for (const o of liveOffers(c, new Date())) {
+            const box = el('div', 'deal');
+            box.append(el('strong', '', o.text));
+            if (o.detail) box.append(el('span', '', o.detail));
+            box.append(el('small', '', 'Until ' + new Date(o.until + 'T12:00:00+05:30').toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })));
+            if (wa) {
+                const a = el('a', '', 'Book this offer');
+                a.href = `https://wa.me/${wa.number.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi ${c.name}, I would like to book this offer: ${o.text}`)}`;
+                a.addEventListener('click', () => count(c, 'Booked an offer'));
+                box.append(a);
+            }
+            list.append(box);
+        }
+        const back = el('button', 'skip', 'Back'); back.type = 'button'; back.onclick = () => history.back();
+        list.append(back);
+        page.replaceChildren(dress(c), el('p', 'welcome', 'Our offers'), list);
+        scrollTo(0, 0);
     }
 
     function draw(c) {
@@ -162,6 +198,15 @@
         const list = el('div', 'list');
         for (const b of arrange(c, code.place, visit, new Date())) {
             if (b.type === 'heading') { list.append(el('h2', '', b.label)); continue; }
+            if (b.type === 'offers') {
+                if (!liveOffers(c, new Date()).length) continue;
+                const open = alreadySaved(), x = el('button', 'btn'), t = el('span', '', b.label);
+                x.type = 'button';
+                x.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[open ? 'offers' : 'lock']}</svg>`;
+                if (!open) t.append(el('small', '', 'Tap to unlock'));
+                x.append(t); x.addEventListener('click', () => openOffers(c)); list.append(x);
+                continue;
+            }
             const href = target(b, c, code.place);
             if (!href) continue;
             const a = el('a', b.main ? 'btn main' : 'btn');
@@ -181,7 +226,7 @@
         }
         page.append(list);
         const foot = el('footer');
-        foot.append(el('p', '', c.askContact ? 'We count scans and taps. Your name and number are saved only if you sent them.' : 'We count scans and taps. Your name and number are not collected.'));
+        foot.append(el('p', '', c.askContact || liveOffers(c, new Date()).length ? 'We count scans and taps. Your name and number are saved only if you sent them.' : 'We count scans and taps. Your name and number are not collected.'));
         if (!c.maker) {
             const p = el('p', '', 'Smart QR by '), a = el('a', '', 'Joyal Vincent');
             a.href = '?h4t8.from-' + c.key;
@@ -205,6 +250,7 @@
         // Some places skip the page, e.g. a QR on the bill goes straight to the review box
         const open = c.places[code.place] && c.places[code.place].open, b = open && c.buttons.find(x => x.type === open);
         const next = () => { if (b) location.replace(target(b, c, code.place)); else { draw(c); scrollTo(0, 0); } };
+        addEventListener('popstate', () => draw(c));
         if (c.askContact && !alreadySaved()) askContact(c, next); else next();
     }
     start();
