@@ -1,0 +1,48 @@
+/* Prompt writer: the prompt is a sheet of sentences with blanks in it. Base styles come from the budget calculator. */
+.writer { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 1.75rem; align-items: start; }
+.jobs { position: sticky; top: 92px; display: flex; flex-direction: column; }
+.jobs h2 { font-size: 1rem; margin-bottom: 0.35rem; }
+.jobs button { font: inherit; font-weight: 600; text-align: left; min-height: 44px; padding: 0.4rem 0; background: none; border: 0; border-bottom: 1px solid var(--border-color); color: var(--text-secondary); cursor: pointer; }
+.jobs button:hover { color: var(--text-primary); }
+.jobs button[aria-pressed="true"] { color: var(--accent-emerald); border-bottom: 2px solid var(--accent-emerald); }
+
+.sheet { background: #fff; border: 1px solid var(--border-color); border-radius: 4px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 14px 34px -14px rgba(15, 23, 42, 0.18); }
+.lines { padding: 2.25rem 2.5rem 1.5rem; font-size: 1.16rem; line-height: 2.05; }
+.lines p { margin-bottom: 0.7rem; }
+.blank { color: var(--accent-emerald); font-weight: 600; border-bottom: 2px solid #a7d8c5; padding: 0.1rem 0.15rem; cursor: text; outline: 0; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.blank:empty::before { content: attr(data-hint); color: #64748b; font-weight: 500; }
+.blank:empty { border-bottom-style: dashed; border-bottom-color: #94a3b8; }
+.blank:hover { background: #f1f8f5; }
+.blank:focus { background: var(--accent-emerald-light); border-bottom: 2px solid var(--accent-emerald); }
+.lines select { font: inherit; font-weight: 600; line-height: 1.4; max-width: 100%; color: var(--accent-emerald); background: none; border: 0; border-bottom: 2px solid #a7d8c5; padding: 0.1rem 0; cursor: pointer; field-sizing: content; }
+.lines .extra { display: flex; gap: 0.75rem; justify-content: space-between; align-items: baseline; }
+.lines .extra button { flex: none; font: 600 0.85rem 'Plus Jakarta Sans', sans-serif; min-height: 44px; background: none; border: 0; color: var(--text-muted); text-decoration: underline; cursor: pointer; }
+
+.add { padding: 0 2.5rem 1.75rem; display: flex; flex-wrap: wrap; gap: 0 1.4rem; align-items: center; }
+.add:empty { display: none; }
+.add span { font-size: 0.9rem; color: var(--text-muted); }
+.add button { font: inherit; font-size: 0.9rem; font-weight: 600; min-height: 44px; background: none; border: 0; color: var(--text-primary); cursor: pointer; padding: 0; }
+.add button:hover { color: var(--accent-emerald); text-decoration: underline; }
+
+.take { position: sticky; bottom: 0; background: #fff; border-top: 1px solid var(--border-color); padding: 1rem 2.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: center; border-radius: 0 0 4px 4px; }
+.take .primary-cta-btn { padding: 0 1.75rem; }
+.take p { font-size: 0.9rem; color: var(--text-secondary); flex: 1 1 220px; }
+.take p a { color: var(--accent-emerald); font-weight: 600; }
+.under { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: 0.9rem; }
+
+@media (max-width: 860px) {
+    .writer { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .jobs { position: static; flex-direction: row; overflow-x: auto; gap: 1.25rem; margin: 0 -1rem; padding: 0 1rem; scrollbar-width: none; }
+    .jobs h2 { display: none; }
+    .jobs button { flex: none; white-space: nowrap; }
+    .lines { padding: 1.4rem 1.15rem 1rem; font-size: 1.08rem; }
+    .add { padding: 0 1.15rem 1.15rem; }
+    .take { padding: 0.8rem 1.15rem calc(0.8rem + env(safe-area-inset-bottom)); }
+    .take .primary-cta-btn { flex: 1 1 100%; }
+    .take p { flex-basis: 100%; }
+    .has-notice .take { position: static; }
+}
+
+.help { max-width: 720px; width: 100%; }
+.help .primary-cta-btn { padding: 0 1.25rem; align-self: flex-start; }
+.text-section h3 { font-size: 1.05rem; color: var(--text-primary); margin-top: 0.5rem; }
