@@ -74,6 +74,7 @@
 
     // Same rules as the sheet script: a name starts with a letter in any language
     function cleanName(s) { const n = String(s || '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim(); return /^\p{L}[\p{L}\p{M}\u200c\u200d .'-]{1,49}$/u.test(n) ? n : ''; }
+    function cleanTown(s) { const n = String(s || '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim(); return /^\p{L}[\p{L}\p{M}\p{N}\u200c\u200d .,'()-]{1,59}$/u.test(n) ? n : ''; }
     // Indian mobiles with or without 0 / +91; other countries need the + and country code
     function cleanPhone(s) {
         const t = String(s || '').trim(), d = t.replace(/\D/g, '');
@@ -82,7 +83,7 @@
         return m ? '91' + m[1] : '';
     }
 
-    if (typeof module !== 'undefined') { module.exports = { parse, target, offerLive, liveOffers, openNow, arrange, cleanName, cleanPhone }; return; }
+    if (typeof module !== 'undefined') { module.exports = { parse, target, offerLive, liveOffers, openNow, arrange, cleanName, cleanTown, cleanPhone }; return; }
 
     const page = document.getElementById('page'), code = parse(location.search);
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
@@ -99,8 +100,8 @@
     let unlocked = false;   // opens for this visit even if saving fails
     function alreadySaved() { if (unlocked) return true; try { return !!localStorage.getItem(savedKey); } catch { return false; } }
     // Sends the form in the background. Only a real "ok" from the sheet stops the page asking next time.
-    async function saveContact(c, name, phone, offers) {
-        const row = { kind: 'contact', client: c.key, place: code.place, name, phone, offers, device };
+    async function saveContact(c, name, phone, town, offers) {
+        const row = { kind: 'contact', client: c.key, place: code.place, name, phone, town, offers, device };
         log.push(row);
         if (!counting()) return;
         try {
@@ -145,20 +146,22 @@
         const field = (label, attrs) => { const l = el('label', '', label), i = el('input'); Object.assign(i, attrs); l.append(i); form.append(l); return i; };
         const name = field('Your name', { name: 'name', autocomplete: 'name', maxLength: 50 });
         const phone = field('Mobile number', { name: 'tel', type: 'tel', inputMode: 'tel', autocomplete: 'tel', maxLength: 20 });
+        const town = field('Your place (town or area)', { name: 'town', autocomplete: 'address-level2', maxLength: 60 });
         const tick = el('label', 'tick'), offers = el('input'); offers.type = 'checkbox';
         tick.append(offers, el('span', '', 'Send me salon offers on WhatsApp'));
         const go = el('button', 'btn main', lock ? lock.go : 'Continue'), skip = el('button', 'skip', lock ? 'Back' : 'Continue without sharing');
         go.type = 'submit'; skip.type = 'button';
-        form.append(tick, error, go, skip, el('p', 'why', `${c.name} saves your name and number to contact you about your visit. Joyal Vincent runs this page for the salon and can see them. To have them deleted, message the salon on WhatsApp.`));
+        form.append(tick, error, go, skip, el('p', 'why', `${c.name} saves your name, number and place to contact you about your visit and to plan its services. Joyal Vincent runs this page for the salon and can see them. To have them deleted, message the salon on WhatsApp.`));
         const fail = (input, text) => { error.textContent = text; input.setAttribute('aria-invalid', 'true'); input.focus(); };
         form.addEventListener('submit', e => {
             e.preventDefault();
-            name.removeAttribute('aria-invalid'); phone.removeAttribute('aria-invalid');
-            const n = cleanName(name.value), p = cleanPhone(phone.value);
+            name.removeAttribute('aria-invalid'); phone.removeAttribute('aria-invalid'); town.removeAttribute('aria-invalid');
+            const n = cleanName(name.value), p = cleanPhone(phone.value), w = cleanTown(town.value);
             if (!n) return fail(name, 'Please type your name, using letters only.');
             if (!p) return fail(phone, 'Please check the number. It should have 10 digits.');
+            if (!w) return fail(town, 'Please type your town or area.');
             unlocked = true;
-            const saving = saveContact(c, n, p, offers.checked);
+            const saving = saveContact(c, n, p, w, offers.checked);
             if (!lock || !lock.wait) return next();
             go.disabled = true; go.textContent = 'Opening...';   // leaving the page: give the sheet a moment, never more than 4 seconds
             Promise.race([saving, new Promise(r => setTimeout(r, 4000))]).then(next);
@@ -236,7 +239,7 @@
         }
         page.append(list);
         const foot = el('footer');
-        foot.append(el('p', '', c.askContact || c.buttons.some(b => b.locked) || liveOffers(c, new Date()).length ? 'We count scans and taps. Your name and number are saved only if you sent them.' : 'We count scans and taps. Your name and number are not collected.'));
+        foot.append(el('p', '', c.askContact || c.buttons.some(b => b.locked) || liveOffers(c, new Date()).length ? 'We count scans and taps. Your details are saved only if you sent them.' : 'We count scans and taps. Your name and number are not collected.'));
         if (!c.maker) {
             const p = el('p', '', 'Smart QR by '), a = el('a', '', 'Joyal Vincent');
             a.href = '?h4t8.from-' + c.key;

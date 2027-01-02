@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
-const { parse, target, offerLive, liveOffers, openNow, arrange, cleanName, cleanPhone } = require('./q.js'), { build, phone } = require('../smart-qr/content.js');
+const { parse, target, offerLive, liveOffers, openNow, arrange, cleanName, cleanTown, cleanPhone } = require('./q.js'), { build, phone } = require('../smart-qr/content.js');
 test('reads the code even when an app adds text', () => {
     assert.deepEqual(parse('?k7m2.counter'), { client: 'k7m2', place: 'counter' });
     assert.deepEqual(parse('?K7M2.Counter=&fbclid=x'), { client: 'k7m2', place: 'counter' });
@@ -65,6 +65,8 @@ test('smart order', () => {
 test('name and number form', () => {
     for (const n of ['Anu', "Mary D'Souza", 'അനു ജോസഫ്', 'K. R. Nair']) assert.equal(cleanName(n), n);
     assert.equal(cleanName('  Anu   K '), 'Anu K');
+    for (const n of ['Pala', 'Kuravilangad, Kottayam', 'കുറവിലങ്ങാട്', 'Ward 5 (Uzhavoor)'.replace('Ward 5 ', 'Ward ')]) assert.equal(cleanTown(n), n);
+    for (const n of ['', '=x', '686633', 'P', 'A'.repeat(61)]) assert.equal(cleanTown(n), '', n);
     for (const n of ['', 'A', '=1+1', '+Anu', '@x', '12345', 'Anu<b>', 'A'.repeat(51)]) assert.equal(cleanName(n), '', n);
     for (const p of ['98765 43210', '09876543210', '+91 98765-43210', '919876543210', '00919876543210']) assert.equal(cleanPhone(p), '919876543210', p);
     assert.equal(cleanPhone('+971 50 123 4567'), '971501234567');
