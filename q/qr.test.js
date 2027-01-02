@@ -20,11 +20,12 @@ test('every client file works', () => {
         assert.match(f, /^[a-z]\d[a-z]\d\.json$/); assert.match(c.key, /^[a-z0-9-]{2,30}$/); assert.ok(!f.includes(c.key));
         assert.match(c.placeId, /^ChIJ[\w-]{23}$/, f); assert.match(c.color, /^#[0-9a-f]{6}$/);
         if (c.logo) assert.ok(fs.existsSync(path.join(__dirname, 'logos', c.logo)), f);
-        for (const b of c.buttons) if (!['heading', 'offers'].includes(b.type)) {
+        for (const b of c.buttons) if (!['heading', 'offers', 'menu'].includes(b.type)) {
             assert.ok(target(b, c, 'counter'), f + b.label);
             if (b.number) assert.match(b.number.replace('+', ''), /^91[6-9]\d{9}$/);
             if (b.url && b.url.startsWith('/')) assert.ok(fs.existsSync(path.join(__dirname, '..', b.url, 'index.html')), b.url);
         }
+        if (c.buttons.some(b => b.type === 'menu')) for (const g of JSON.parse(fs.readFileSync(path.join(__dirname, 'menus', f))).groups) for (const s of g.sections) { assert.ok(s.items.length, s.title); for (const [n, p] of s.items) assert.ok(n && /^(₹[\d,]+\+?( per streak)?|Ask for price)$/.test(p), n + p); }
         for (const o of c.offers || []) { assert.ok(o.text, f); assert.match(o.until, /^\d{4}-\d\d-\d\d$/, f); }
         for (const [k, p] of Object.entries(c.places)) { assert.ok(parse(`?${f.slice(0, -5)}.${k}`)); for (const x of [p.first, p.again].filter(Boolean)) assert.ok(c.buttons.some(b => b.type === x), k + x); if (p.open) assert.ok(c.buttons.some(b => b.type === p.open)); }
     }

@@ -7,7 +7,8 @@
  * Only what they choose to send is saved, in the Customers tab of the same sheet.
  * A button of type "offers" is locked until the customer fills in that form. It lists "offers" from the client file
  * ({"text", "detail", "until"}) and stays hidden when no offer is running.
- * A link button with "locked": true needs the same form first. One form opens everything on that phone.
+ * A button of type "menu" shows the price list in menus/<code>.json inside this page, so there is no file to download.
+ * With "locked": true it needs the same form first. One form opens everything on that phone.
  */
 (function (root) {
     // Google Apps Script web app link for the "QR scans" sheet (see qr-scans/SETUP.md). Empty = no counting.
@@ -140,7 +141,7 @@
         return top;
     }
 
-    function askContact(c, next, lock) {   // lock: {title, go, wait} when the form opens a locked button
+    function askContact(c, next, lock) {   // lock: {title, go} when the form opens a locked button
         const form = el('form', 'ask'), error = el('p', 'error');
         form.noValidate = true; error.setAttribute('role', 'alert');
         const field = (label, attrs) => { const l = el('label', '', label), i = el('input'); Object.assign(i, attrs); l.append(i); form.append(l); return i; };
@@ -161,10 +162,8 @@
             if (!p) return fail(phone, 'Please check the number. It should have 10 digits.');
             if (!w) return fail(town, 'Please type your town or area.');
             unlocked = true;
-            const saving = saveContact(c, n, p, w, offers.checked);
-            if (!lock || !lock.wait) return next();
-            go.disabled = true; go.textContent = 'Opening...';   // leaving the page: give the sheet a moment, never more than 4 seconds
-            Promise.race([saving, new Promise(r => setTimeout(r, 4000))]).then(next);
+            saveContact(c, n, p, w, offers.checked);
+            next();
         });
         skip.addEventListener('click', () => { count(c, 'Skipped form'); if (lock) history.back(); else next(); });
         const foot = el('footer'); foot.append(el('p', '', 'We also count scans and taps.'));
@@ -178,11 +177,35 @@
         history.pushState({ offers: true }, '');
         if (alreadySaved()) showOffers(c); else askContact(c, () => { count(c, 'Unlocked offers'); showOffers(c); }, { title: 'Unlock our offers', go: 'Unlock offers' });
     }
-    function openLocked(c, b, href) {
+    // The price list. It is never a file, and saving, copying and printing are off. Nothing on the web can stop screenshots.
+    function openMenu(c, b) {
         count(c, b.label);
-        history.pushState({ locked: true }, '');
-        // The salon page is drawn first, so Back from the PDF shows it unlocked
-        askContact(c, () => { count(c, 'Unlocked prices'); draw(c); location.replace(href); }, { title: b.label, go: 'Open', wait: true });
+        history.pushState({ menu: true }, '');
+        if (!b.locked || alreadySaved()) showMenu(c, b); else askContact(c, () => { count(c, 'Unlocked prices'); showMenu(c, b); }, { title: b.label, go: 'See prices' });
+    }
+    async function showMenu(c, b) {
+        const box = el('div', 'list menu'), wait = el('p', '', 'Opening...');
+        box.append(wait);
+        ['contextmenu', 'copy', 'dragstart'].forEach(x => box.addEventListener(x, e => e.preventDefault()));
+        page.replaceChildren(dress(c), el('p', 'welcome', b.label), box);
+        scrollTo(0, 0);
+        const back = el('button', 'skip', 'Back'); back.type = 'button'; back.onclick = () => history.back();
+        try {
+            const r = await fetch('menus/' + code.client + '.json', { cache: 'no-cache' });
+            if (!r.ok) throw new Error(r.status);
+            const m = await r.json();
+            box.replaceChildren(...m.groups.map((g, i) => {
+                const d = el('details'); d.open = i === 0; d.append(el('summary', '', g.title));
+                for (const s of g.sections) {
+                    const t = el('dl'); d.append(el('h3', '', s.title), t);
+                    for (const [name, price] of s.items) { const row = el('div'); row.append(el('dt', '', name), el('dd', '', price)); t.append(row); }
+                }
+                return d;
+            }), el('p', 'menu-note', m.note), back);
+        } catch {
+            const again = el('button', 'skip', 'Try again'); again.type = 'button'; again.onclick = () => showMenu(c, b);
+            box.replaceChildren(el('p', '', 'The price list did not open. Check your internet.'), again, back);
+        }
     }
     function showOffers(c) {
         const list = el('div', 'list'), wa = c.buttons.find(b => b.type === 'whatsapp');
@@ -219,16 +242,23 @@
                 x.append(t); x.addEventListener('click', () => openOffers(c)); list.append(x);
                 continue;
             }
+            if (b.type === 'menu') {
+                const locked = b.locked && !alreadySaved(), x = el('button', 'btn'), t = el('span', '', b.label);
+                x.type = 'button';
+                x.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[locked ? 'lock' : 'menu']}</svg>`;
+                if (locked) t.append(el('small', '', 'Tap to unlock'));
+                x.append(t); x.addEventListener('click', () => openMenu(c, b)); list.append(x);
+                continue;
+            }
             const href = target(b, c, code.place);
             if (!href) continue;
-            const locked = b.locked && !alreadySaved();
             const a = el('a', b.main ? 'btn main' : 'btn');
             a.href = href;
-            a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[locked ? 'lock' : dora && b.type === 'link' ? 'menu' : b.type]}</svg>`;
+            a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[dora && b.type === 'link' ? 'menu' : b.type]}</svg>`;
             const t = el('span', '', b.label);
-            if (locked) t.append(el('small', '', 'Tap to unlock')); else if (b.note) t.append(el('small', '', b.note));
+            if (b.note) t.append(el('small', '', b.note));
             a.append(t);
-            a.addEventListener('click', e => { if (b.locked && !alreadySaved()) { e.preventDefault(); openLocked(c, b, href); } else count(c, b.label); });
+            a.addEventListener('click', () => count(c, b.label));
             list.append(a);
         }
         page.replaceChildren(top, el('p', 'welcome', visit === 'again' && !c.maker && !dora ? 'Welcome back. ' + c.welcome : c.welcome));

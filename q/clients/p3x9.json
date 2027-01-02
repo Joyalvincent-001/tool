@@ -19,11 +19,9 @@
       "label": "Special offers"
     },
     {
-      "type": "link",
+      "type": "menu",
       "label": "View services & prices",
-      "note": "PDF",
-      "locked": true,
-      "url": "https://tools.joyalvincent.com/q/menus/manjus-dora.pdf"
+      "locked": true
     },
     {
       "type": "review",

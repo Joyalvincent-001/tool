@@ -1,0 +1,682 @@
+{
+ "note": "+ means a starting price",
+ "groups": [
+  {
+   "title": "Beauty & Nail Services",
+   "sections": [
+    {
+     "title": "Cleanup",
+     "items": [
+      [
+       "D-Tan Cleanup",
+       "₹1,000"
+      ],
+      [
+       "Hydra Cleanup",
+       "₹1,500"
+      ],
+      [
+       "Advanced D-Tan Cleanup",
+       "₹2,000"
+      ]
+     ]
+    },
+    {
+     "title": "Threading",
+     "items": [
+      [
+       "Eyebrow Threading",
+       "₹50"
+      ],
+      [
+       "Forehead",
+       "₹30"
+      ],
+      [
+       "Upper Lip",
+       "₹50"
+      ],
+      [
+       "Chin",
+       "₹40"
+      ],
+      [
+       "Full Face",
+       "₹300"
+      ]
+     ]
+    },
+    {
+     "title": "Nail Polish & Extensions",
+     "items": [
+      [
+       "Nail Extension (Gel)",
+       "₹3,000+"
+      ],
+      [
+       "Nail Extension (Acrylic)",
+       "₹3,000+"
+      ],
+      [
+       "Nail Extension (Gum Gel)",
+       "₹3,000+"
+      ],
+      [
+       "Nail Extension (Soft Gel)",
+       "₹3,000+"
+      ],
+      [
+       "Gel Polish",
+       "₹1,200+"
+      ],
+      [
+       "Refill",
+       "₹2,000+"
+      ],
+      [
+       "Chrome Application",
+       "₹500+"
+      ],
+      [
+       "Nail Art",
+       "₹100+"
+      ],
+      [
+       "3D Art",
+       "₹250+"
+      ]
+     ]
+    },
+    {
+     "title": "Waxing",
+     "items": [
+      [
+       "Full Arm",
+       "₹1,000"
+      ],
+      [
+       "Half Arm",
+       "₹600"
+      ],
+      [
+       "Underarm",
+       "₹400"
+      ],
+      [
+       "Full Leg",
+       "₹1,500"
+      ],
+      [
+       "Half Leg",
+       "₹750"
+      ],
+      [
+       "Stomach",
+       "₹500"
+      ],
+      [
+       "Full Back",
+       "₹1,000"
+      ],
+      [
+       "Half Back",
+       "₹500"
+      ],
+      [
+       "Bikini",
+       "₹3,500"
+      ],
+      [
+       "Full Body",
+       "₹4,000"
+      ],
+      [
+       "Upper Lip",
+       "₹200"
+      ],
+      [
+       "Chin",
+       "₹300"
+      ],
+      [
+       "Full Face",
+       "₹800"
+      ]
+     ]
+    },
+    {
+     "title": "Body Polishing",
+     "items": [
+      [
+       "Normal Body Polishing",
+       "₹10,000"
+      ],
+      [
+       "Kanpeki Body Polishing",
+       "₹16,000"
+      ],
+      [
+       "Seasole Polishing",
+       "₹15,000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Hands, Feet & Nails",
+   "sections": [
+    {
+     "title": "Nail Add-ons & Removal",
+     "items": [
+      [
+       "Decal",
+       "₹50+"
+      ],
+      [
+       "Stones",
+       "₹20+"
+      ],
+      [
+       "Lacquer Application",
+       "₹250+"
+      ],
+      [
+       "Gel Overlay",
+       "₹2,500+"
+      ],
+      [
+       "BIAB",
+       "₹2,500+"
+      ],
+      [
+       "Foil Application",
+       "₹50+"
+      ],
+      [
+       "French Manicure",
+       "₹500"
+      ],
+      [
+       "Cat Eye",
+       "₹250+"
+      ],
+      [
+       "Gel Polish Removal",
+       "₹500+"
+      ],
+      [
+       "Extension Removal",
+       "₹800+"
+      ]
+     ]
+    },
+    {
+     "title": "Pedicure",
+     "items": [
+      [
+       "Normal Pedicure",
+       "₹1,000"
+      ],
+      [
+       "Dry Pedicure",
+       "₹500"
+      ],
+      [
+       "Spa Pedicure",
+       "₹1,500"
+      ],
+      [
+       "Candle Pedicure",
+       "₹2,500"
+      ],
+      [
+       "Ice Cream Pedicure",
+       "₹3,500"
+      ]
+     ]
+    },
+    {
+     "title": "Manicure",
+     "items": [
+      [
+       "Normal Manicure",
+       "₹800"
+      ],
+      [
+       "Dry Manicure",
+       "₹400"
+      ],
+      [
+       "Spa Manicure",
+       "₹1,500"
+      ],
+      [
+       "Candle Manicure",
+       "₹2,500"
+      ],
+      [
+       "Ice Cream Manicure",
+       "₹3,500"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Hair Services",
+   "sections": [
+    {
+     "title": "Gents",
+     "items": [
+      [
+       "Haircut",
+       "₹150"
+      ],
+      [
+       "Beard Trim",
+       "₹100"
+      ],
+      [
+       "Styling",
+       "₹400"
+      ],
+      [
+       "Hair Wash",
+       "₹250"
+      ],
+      [
+       "Kids’ Cut",
+       "₹200"
+      ],
+      [
+       "Hair Wash & Haircut",
+       "₹500"
+      ]
+     ]
+    },
+    {
+     "title": "Ladies",
+     "items": [
+      [
+       "Hair Trim (Straight)",
+       "₹200"
+      ],
+      [
+       "U or V Cut",
+       "₹500"
+      ],
+      [
+       "Any Style Cut",
+       "₹1,000"
+      ],
+      [
+       "Wolf Cut",
+       "₹800"
+      ],
+      [
+       "Butterfly Cut",
+       "₹1,000"
+      ],
+      [
+       "Face Frame",
+       "₹300"
+      ],
+      [
+       "Curtain Bangs",
+       "₹200"
+      ],
+      [
+       "Hair Wash & Conditioning",
+       "₹500"
+      ],
+      [
+       "Blow Dry",
+       "₹800"
+      ],
+      [
+       "Ironing",
+       "₹1,500"
+      ],
+      [
+       "Tongs",
+       "₹1,500"
+      ],
+      [
+       "Styling",
+       "₹2,500"
+      ]
+     ]
+    },
+    {
+     "title": "Hair & Scalp Care",
+     "items": [
+      [
+       "Hair Spa",
+       "₹1,000"
+      ],
+      [
+       "Moisturizing Spa",
+       "₹1,200"
+      ],
+      [
+       "Hot Oil Massage",
+       "₹500"
+      ],
+      [
+       "Dandruff Spa",
+       "₹1,700"
+      ],
+      [
+       "Hair Fall Spa",
+       "₹1,700"
+      ],
+      [
+       "Protein Spa",
+       "₹3,000"
+      ],
+      [
+       "Botox Spa",
+       "₹3,500"
+      ],
+      [
+       "L’Oréal Hair Spa",
+       "₹1,500"
+      ]
+     ]
+    },
+    {
+     "title": "Treatment Spa",
+     "items": [
+      [
+       "Anti-Dandruff Treatment",
+       "₹2,200"
+      ],
+      [
+       "L’Oréal Hair Treatment",
+       "₹2,000"
+      ]
+     ]
+    },
+    {
+     "title": "Treatment & Smoothening",
+     "items": [
+      [
+       "MK Botox",
+       "₹8,000"
+      ],
+      [
+       "Ear-to-Ear Botox",
+       "₹4,000"
+      ],
+      [
+       "Brazilian Botox",
+       "₹6,000"
+      ],
+      [
+       "Nanoplastia",
+       "₹7,000"
+      ],
+      [
+       "Ear-to-Ear Nanoplastia",
+       "Ask for price"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Hair Colour & Skin Services",
+   "sections": [
+    {
+     "title": "Treatment & Smoothening",
+     "items": [
+      [
+       "Permanent Blow Dry",
+       "₹4,000"
+      ],
+      [
+       "Smoothening",
+       "₹4,000"
+      ]
+     ]
+    },
+    {
+     "title": "Hair Colour",
+     "items": [
+      [
+       "Global Colour",
+       "₹3,500"
+      ],
+      [
+       "Highlights",
+       "₹350 per streak"
+      ],
+      [
+       "Root Touch-Up",
+       "₹1,000"
+      ],
+      [
+       "Ear-to-Ear Grey Coverage",
+       "₹500"
+      ],
+      [
+       "Global Grey Coverage",
+       "₹2,500"
+      ],
+      [
+       "Balayage",
+       "₹6,000"
+      ],
+      [
+       "Ombre",
+       "₹6,000"
+      ],
+      [
+       "Fancy Colour",
+       "₹450 per streak"
+      ]
+     ]
+    },
+    {
+     "title": "Hydra Facial",
+     "items": [
+      [
+       "Normal Hydra",
+       "₹3,500"
+      ],
+      [
+       "Seasole",
+       "₹5,000"
+      ],
+      [
+       "Kanpeki Save the Date",
+       "₹8,000"
+      ],
+      [
+       "Anithas",
+       "₹8,000"
+      ]
+     ]
+    },
+    {
+     "title": "Facials",
+     "items": [
+      [
+       "Normal Facial",
+       "₹1,500"
+      ],
+      [
+       "Fruit Facial",
+       "₹1,800"
+      ],
+      [
+       "O3+ Facial",
+       "₹4,000"
+      ],
+      [
+       "Normal Shahanas Facial",
+       "₹2,800"
+      ],
+      [
+       "Pearl Shahanas Facial",
+       "₹3,500"
+      ],
+      [
+       "Gold Shahanas Facial",
+       "₹5,500"
+      ],
+      [
+       "Pearl Facial",
+       "₹4,000"
+      ],
+      [
+       "Whitening",
+       "₹3,500"
+      ],
+      [
+       "Charcoal",
+       "₹3,500"
+      ],
+      [
+       "Anti-Aging",
+       "₹3,500"
+      ],
+      [
+       "Acne Treatment",
+       "₹3,500"
+      ],
+      [
+       "Skin Lightening",
+       "₹4,000"
+      ],
+      [
+       "Bridal Glow Facial",
+       "₹6,000"
+      ],
+      [
+       "Veg Peel Facial",
+       "₹1,800"
+      ],
+      [
+       "Kanpeki Save the Date",
+       "₹7,000"
+      ]
+     ]
+    },
+    {
+     "title": "Cleanup",
+     "items": [
+      [
+       "Normal Cleanup",
+       "₹600"
+      ],
+      [
+       "D-Tan",
+       "₹600"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pre-Wedding & Bridal Makeup",
+   "sections": [
+    {
+     "title": "Bridal Pre-Wedding Packages",
+     "items": [
+      [
+       "Glam Bride",
+       "₹10,000"
+      ],
+      [
+       "Royal Bride",
+       "₹15,000"
+      ],
+      [
+       "Signature Bride",
+       "₹20,000"
+      ]
+     ]
+    },
+    {
+     "title": "Groom Pre-Wedding Packages",
+     "items": [
+      [
+       "Classic Groom",
+       "₹5,000"
+      ],
+      [
+       "Royal Groom",
+       "₹10,000"
+      ]
+     ]
+    },
+    {
+     "title": "Bridal & Makeover",
+     "items": [
+      [
+       "HD Makeup",
+       "₹15,000"
+      ],
+      [
+       "Glass Skin Makeup",
+       "₹18,000"
+      ],
+      [
+       "Airbrush Makeup",
+       "₹20,000"
+      ],
+      [
+       "Party Makeup",
+       "₹10,000"
+      ],
+      [
+       "Guest Makeup",
+       "₹5,000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Makeup, Saree & Grooming",
+   "sections": [
+    {
+     "title": "Makeup & Saree Services",
+     "items": [
+      [
+       "HD Makeup",
+       "₹10,000"
+      ],
+      [
+       "Saree Draping",
+       "₹1,000"
+      ],
+      [
+       "Box Folding",
+       "₹1,000"
+      ],
+      [
+       "Saree Rolling",
+       "₹750"
+      ]
+     ]
+    },
+    {
+     "title": "Groom Makeover",
+     "items": [
+      [
+       "Groom Makeup",
+       "₹5,000"
+      ],
+      [
+       "Groom Out of Salon",
+       "₹7,000"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

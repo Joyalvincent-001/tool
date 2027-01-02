@@ -94,3 +94,20 @@ button.btn { width: 100%; font: inherit; font-weight: 600; text-align: left; cur
 .dora .deal { margin-bottom: 12px; }
 .dora .deal strong { color: var(--gold); }
 .dora .deal a { background: var(--gold); color: #30361d; }
+
+/* Price list inside the page */
+.menu { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.menu details { border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; }
+.menu summary { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; cursor: pointer; list-style: none; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary::after { content: "+"; font-size: 1.4rem; font-weight: 400; }
+.menu details[open] summary::after { content: "\2212"; }
+.menu h3 { margin: 12px 0 2px; font-size: 1.05rem; }
+.menu dl { margin: 0 0 14px; }
+.menu dl div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.menu dl div:last-child { border: 0; }
+.menu dd { margin: 0; font-weight: 600; white-space: nowrap; }
+.menu-note { margin: 4px 0 0; text-align: center; color: var(--muted); font-size: .87rem; }
+.dora .menu { gap: 10px; }
+.dora .menu h3, .dora .menu summary::after { color: var(--gold); }
+@media print { .menu { display: none; } }
