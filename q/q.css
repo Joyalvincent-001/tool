@@ -25,3 +25,42 @@ footer a { color: var(--ink); font-weight: 600; }
 .wait { margin: auto; padding: 24px; text-align: center; color: var(--muted); }
 .wait strong { display: block; color: var(--ink); font-size: 1.2rem; margin-bottom: 6px; }
 .wait a, .wait button { color: var(--ink); font: inherit; font-weight: 600; background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 10px; }
+
+/* Manju's Dora • match the signature visiting card */
+:root.dora {
+  --paper: #454c2c;
+  --ink: #fffbf1;
+  --muted: #edead9;
+  --gold: #f9d797;
+  --line: #f9d79766;
+}
+.dora main {
+  max-width: 480px;
+  background: var(--brand);
+  font-family: "Avenir Next", system-ui, sans-serif;
+  box-shadow: 0 8px 46px #22281440;
+}
+.dora .top { padding: 0; text-align: center; }
+.dora .top img { width: 100%; max-width: none; height: auto; border-bottom:1px solid var(--line); aspect-ratio: 5/3; object-fit:cover; margin: 0; border-radius: 0; }
+.dora h1 { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+.dora .town { color: var(--gold); opacity:1; margin: 0; padding: 14px 10px 0; font-size:.78rem; letter-spacing:.055em; }
+.dora .welcome { text-align:center; margin: 5px 8px 15px; font: 1.75rem/1.25 Baskerville,Georgia,serif; }
+.dora .list { padding: 0 7%; gap:0; }
+.dora .btn {
+  color:var(--ink); background:transparent; border:none; border-bottom:1px solid var(--line);
+  padding: 12px 6px; min-height:54px; border-radius:0; font-weight:500; gap:13px;
+}
+.dora .btn svg { color:var(--gold); width:21px; height:21px; stroke-width:1.65; }
+.dora .btn span { flex:1; }
+.dora .btn::after { content:""; width:7px; height:7px; border:solid var(--gold); border-width:1.5px 1.5px 0 0; transform:rotate(45deg); margin-right:4px; }
+.dora .btn small { display:inline-block; font: 600 .65rem system-ui,sans-serif; letter-spacing:.07em; color:var(--gold); margin-left:9px; }
+.dora .btn.main { background:var(--gold); color:#30361d; padding-inline:16px; border-radius:7px; font-weight:600; margin-bottom:4px; }
+.dora .btn.main svg, .dora .btn.main::after { color:inherit; border-color:currentColor; }
+.dora .btn:focus-visible, .dora footer a:focus-visible { outline-color:var(--gold); }
+.dora .btn:hover { background-color:#ffffff12; }
+.dora .btn.main:hover { background-color:#ffebc5; }
+.dora footer { font-size:.72rem; padding:24px 8% max(20px,env(safe-area-inset-bottom)); text-align:center; }
+.dora footer a { color:var(--gold); text-underline-offset:3px; }
+@media(min-width:540px) {
+  .dora main { margin:32px auto; min-height:0; border-radius:16px; overflow:hidden; }
+}

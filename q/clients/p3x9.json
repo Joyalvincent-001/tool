@@ -1,10 +1,11 @@
 {
   "key": "manjusdora",
   "name": "Manju's Dora Unisex Salon",
-  "town": "Kuravilangad, Kottayam",
-  "color": "#59683a",
-  "logo": "manjusdora.png",
-  "welcome": "Book your visit or tell us how it went.",
+  "town": "Claret Bhavan Road, Kuravilangad",
+  "color": "#60683d",
+  "theme": "dora",
+  "logo": "dora-signature.png",
+  "welcome": "Appointments & services",
   "buttons": [
     {
       "type": "whatsapp",
@@ -16,7 +17,7 @@
     {
       "type": "link",
       "label": "View services & prices",
-      "note": "Salon menu · PDF",
+      "note": "PDF",
       "url": "https://tools.joyalvincent.com/q/menus/manjus-dora.pdf"
     },
     {

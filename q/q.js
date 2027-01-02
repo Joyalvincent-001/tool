@@ -14,6 +14,7 @@
         call: '<path d="M6 3.500h3l1.500 4.500-2 1.500a12 12 0 0 0 6 6l1.500-2 4.500 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4 5.700 2 2 0 0 1 6 3.500z"/>',
         map: '<path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',
         instagram: '<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.700"/><path d="M16.600 7.400h.01"/>',
+        menu: '<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>',
         link: '<path d="M7 17L17 7M9 7h8v8"/>'
     };
 
@@ -93,6 +94,11 @@
     function draw(c) {
         document.title = c.name;
         document.documentElement.style.setProperty('--brand', /^#[0-9a-f]{6}$/i.test(c.color) ? c.color : '#333333');
+        const dora = c.theme === 'dora';
+        if (dora) {
+            document.documentElement.classList.add('dora');
+            document.querySelector('meta[name="theme-color"]').content = c.color;
+        }
         const top = el('header', 'top');
         if (c.logo) { const i = el('img', c.logoOnWhite ? 'on-white' : ''); i.src = 'logos/' + c.logo; i.alt = ''; top.append(i); }
         top.append(el('h1', '', c.name), el('p', 'town', c.town));
@@ -103,14 +109,14 @@
             if (!href) continue;
             const a = el('a', b.main ? 'btn main' : 'btn');
             a.href = href;
-            a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[b.type]}</svg>`;
+            a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[dora && b.type === 'link' ? 'menu' : b.type]}</svg>`;
             const t = el('span', '', b.label);
             if (b.note) t.append(el('small', '', b.note));
             a.append(t);
             a.addEventListener('click', () => count(c, b.label));
             list.append(a);
         }
-        page.replaceChildren(top, el('p', 'welcome', visit === 'again' && !c.maker ? 'Welcome back. ' + c.welcome : c.welcome));
+        page.replaceChildren(top, el('p', 'welcome', visit === 'again' && !c.maker && !dora ? 'Welcome back. ' + c.welcome : c.welcome));
         if (offerLive(c.offer, new Date())) {
             const o = el('div', 'offer', c.offer.text);
             o.append(el('small', '', 'Show this screen. Valid until ' + new Date(c.offer.until + 'T12:00:00+05:30').toLocaleDateString('en-IN', { day: 'numeric', month: 'long' }) + '.'));
